@@ -9,7 +9,7 @@ Google 會擋 agent-browser / webwright 預設 Firefox，此腳本為已驗證�
     - 進階反爬場景可搭配 playwright-stealth 工具庫進一步修補瀏覽器指紋
 
 用法：
-    uv run --with playwright python HARNESS/google_search.py "查詢詞"
+    uv run --with playwright python HARNESS/scripts/google_search.py "查詢詞"
 
 Chromium 路徑：
     1. 環境變數 CHROMIUM_PATH（指向 chrome 執行檔）

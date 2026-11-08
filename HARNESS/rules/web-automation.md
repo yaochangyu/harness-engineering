@@ -127,8 +127,8 @@ with sync_playwright() as p:
     b.close()
 ```
 
-現成腳本：`HARNESS/google_search.py`，執行方式：
-`uv run --with playwright python HARNESS/google_search.py "查詢詞"`（印出前 3000 字搜尋結果，被擋時回傳 exit code 2）。
+現成腳本：`HARNESS/scripts/google_search.py`，執行方式：
+`uv run --with playwright python HARNESS/scripts/google_search.py "查詢詞"`（印出前 3000 字搜尋結果，被擋時回傳 exit code 2）。
 
 注意事項：
 - Chromium 路徑優先讀環境變數 `CHROMIUM_PATH`；沒設定時自動取 `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome` 中最新的版本。版本號隨 Playwright 更新而變，找不到時改設 `CHROMIUM_PATH`，或先執行 `npx playwright install chromium`。
