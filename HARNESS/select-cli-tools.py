@@ -4,11 +4,16 @@ Interactive CLI tool selector for harness-install.
 Discovers installed AI tools and lets users choose which to symlink.
 """
 
+import json
 import os
+import shutil
 import sys
 import subprocess
-from pathlib import Path
 from typing import Dict, List, Tuple
+
+# 子程序輸出與 emoji 在 Windows 管線重導時可能是 cp950，統一改成 UTF-8
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 # Tool packages mapping (from PowerShell script equivalents)
 TOOL_PACKAGES = {
@@ -23,58 +28,72 @@ TOOL_PACKAGES = {
 
 
 def discover_tool_in_path() -> Dict[str, str]:
-    """Scan PATH for installed tools."""
+    """Scan PATH for installed tools (shutil.which 同時處理 Windows 的 PATHEXT)。"""
     tools = {}
     for tool_name, pkgs in TOOL_PACKAGES.items():
         for cmd in [tool_name] + pkgs:
-            try:
-                result = subprocess.run(
-                    ["which", cmd],
-                    capture_output=True,
-                    text=True,
-                    timeout=2,
-                )
-                if result.returncode == 0:
-                    path = result.stdout.strip()
-                    if os.path.isfile(path) and os.access(path, os.X_OK):
-                        tools[tool_name] = path
-                        break
-            except (subprocess.TimeoutExpired, FileNotFoundError):
-                pass
+            path = shutil.which(cmd)
+            if path and os.path.isfile(path) and os.access(path, os.X_OK):
+                tools[tool_name] = path
+                break
     return tools
+
+
+def npm_global_bin_dir(npm: str) -> str | None:
+    """取得 npm 全域 bin 目錄：Unix 在 <prefix>/bin，Windows 直接在 <prefix>。"""
+    try:
+        result = subprocess.run(
+            [npm, "config", "get", "prefix"],
+            stdin=subprocess.DEVNULL,  # 探索用子程序不可讀取使用者的 stdin
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=10,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    prefix = result.stdout.strip()
+    if not prefix:
+        return None
+    return prefix if sys.platform == "win32" else os.path.join(prefix, "bin")
 
 
 def discover_tool_in_npm_global() -> Dict[str, str]:
     """Scan npm global packages for installed tools."""
     tools = {}
+    npm = shutil.which("npm")
+    if not npm:
+        return tools
     try:
         result = subprocess.run(
-            ["npm", "list", "-g", "--json"],
+            [npm, "list", "-g", "--json"],
+            stdin=subprocess.DEVNULL,  # 探索用子程序不可讀取使用者的 stdin
             capture_output=True,
             text=True,
-            timeout=5,
+            encoding="utf-8",
+            timeout=15,
         )
-        if result.returncode == 0:
-            import json
+        if result.returncode != 0:
+            return tools
+        dependencies = json.loads(result.stdout).get("dependencies", {})
+    except (subprocess.TimeoutExpired, OSError, json.JSONDecodeError):
+        return tools
 
-            data = json.loads(result.stdout)
-            dependencies = data.get("dependencies", {})
-
-            for tool_name, packages in TOOL_PACKAGES.items():
-                for pkg in packages:
-                    if pkg in dependencies:
-                        # Try to find the binary
-                        npm_prefix = subprocess.run(
-                            ["npm", "config", "get", "prefix"],
-                            capture_output=True,
-                            text=True,
-                        ).stdout.strip()
-                        bin_path = os.path.join(npm_prefix, "bin", tool_name)
-                        if os.path.isfile(bin_path) and os.access(bin_path, os.X_OK):
-                            tools[tool_name] = bin_path
-                            break
-    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError):
-        pass
+    bin_dir = None
+    for tool_name, packages in TOOL_PACKAGES.items():
+        if not any(pkg in dependencies for pkg in packages):
+            continue
+        if bin_dir is None:
+            bin_dir = npm_global_bin_dir(npm)
+            if not bin_dir:
+                break
+        # Windows 上 npm 的 bin 是 .cmd 包裝檔，需一併檢查
+        names = [tool_name, tool_name + ".cmd"] if sys.platform == "win32" else [tool_name]
+        for name in names:
+            bin_path = os.path.join(bin_dir, name)
+            if os.path.isfile(bin_path) and os.access(bin_path, os.X_OK):
+                tools[tool_name] = bin_path
+                break
     return tools
 
 
@@ -103,7 +122,11 @@ def interactive_selection(tools: Dict[str, str]) -> List[Tuple[str, str]]:
     print("  skip - 跳過")
 
     while True:
-        choice = input("\n請選擇 (a/編號/skip): ").strip().lower()
+        try:
+            choice = input("\n請選擇 (a/編號/skip): ").strip().lower()
+        except EOFError:
+            # 無互動輸入（例如 stdin 被關閉）時視為跳過
+            return []
 
         if choice == "skip":
             return []

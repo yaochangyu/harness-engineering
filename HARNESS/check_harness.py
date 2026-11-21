@@ -1,8 +1,42 @@
 #!/usr/bin/env python3
-import os
+import difflib
 import sys
-import subprocess
+from datetime import datetime
 from pathlib import Path
+
+IS_WINDOWS = sys.platform == "win32"
+TODAY = datetime.now().strftime("%Y-%m-%d")
+
+
+def relink_cmd(src: Path, dst: Path) -> str:
+    """依平台給出重建 symlink 的指令。"""
+    if IS_WINDOWS:
+        return f'New-Item -ItemType SymbolicLink -Path "{dst}" -Target "{src}" -Force'
+    return f"ln -sf {src} {dst}"
+
+
+def copy_cmd(src: Path, dst: Path) -> str:
+    """依平台給出複製檔案的指令。"""
+    if IS_WINDOWS:
+        return f'Copy-Item "{src}" "{dst}"'
+    return f"cp {src} {dst}"
+
+
+def print_installer_diff(src: Path, entry: Path) -> None:
+    """取代 `diff | head | sed`：以 difflib 輸出前 40 行差異（+ 為安裝器新增）。"""
+    try:
+        a = src.read_text(encoding="utf-8").splitlines()
+        b = entry.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as error:
+        print(f"  │ （無法讀取差異：{error}）")
+        return
+    diff_lines = [
+        line for line in difflib.unified_diff(a, b, fromfile=str(src), tofile=str(entry), lineterm="")
+        if not line.startswith(("---", "+++", "@@")) and line[:1] in ("+", "-")
+    ]
+    for line in diff_lines[:40]:
+        print(f"  │ {line}")
+
 
 def main():
     harness = Path(__file__).parent.resolve()
@@ -21,14 +55,14 @@ def main():
         problems = 1
         print("[問題] ~/.claude/CLAUDE.md 不再指向制度庫（可能被安裝器覆蓋成普通檔案）")
         if entry.exists() and not entry.is_symlink():
-            print("  ├─ 以下是安裝器寫入的內容與制度庫版本的差異（> 開頭為安裝器新增）：")
-            os.system(f"diff {src} {entry} 2>/dev/null | head -40 | sed 's/^/  │ /' || true")
+            print("  ├─ 以下是安裝器寫入的內容與制度庫版本的差異（+ 開頭為安裝器新增）：")
+            print_installer_diff(src, entry)
             print("  ├─ 修復步驟：")
             print(f"  │  1. 有價值的新增內容 → 搬到 {harness}/rules/ 新子檔，並在 {src} 路由表加一行")
-            print(f"  │  2. 先備份安裝器版本：cp {entry} {harness}/backup/CLAUDE.md.installer.$(date +%F).md")
-            print(f"  └─ 3. 還原入口：ln -sf {src} {entry}")
+            print(f"  │  2. 先備份安裝器版本：{copy_cmd(entry, harness / 'backup' / f'CLAUDE.md.installer.{TODAY}.md')}")
+            print(f"  └─ 3. 還原入口：{relink_cmd(src, entry)}")
         else:
-            print(f"  └─ 修復：ln -sf {src} {entry}")
+            print(f"  └─ 修復：{relink_cmd(src, entry)}")
 
     if gemini_entry.is_symlink() and Path(gemini_entry.resolve()) == Path(src.resolve()):
         print(f"[OK] Gemini 入口 symlink 正常：~/.gemini/GEMINI.md → {src}")
@@ -36,14 +70,14 @@ def main():
         problems = 1
         print("[問題] ~/.gemini/GEMINI.md 不再指向制度庫（可能被安裝器覆蓋成普通檔案）")
         if gemini_entry.exists() and not gemini_entry.is_symlink():
-            print("  ├─ 以下是安裝器寫入的內容與制度庫版本的差異（> 開頭為安裝器新增）：")
-            os.system(f"diff {src} {gemini_entry} 2>/dev/null | head -40 | sed 's/^/  │ /' || true")
+            print("  ├─ 以下是安裝器寫入的內容與制度庫版本的差異（+ 開頭為安裝器新增）：")
+            print_installer_diff(src, gemini_entry)
             print("  ├─ 修復步驟：")
             print(f"  │  1. 有價值的新增內容 → 搬到 {harness}/rules/ 新子檔，並在 {src} 路由表加一行")
-            print(f"  │  2. 先備份安裝器版本：cp {gemini_entry} {harness}/backup/GEMINI.md.installer.$(date +%F).md")
-            print(f"  └─ 3. 還原入口：ln -sf {src} {gemini_entry}")
+            print(f"  │  2. 先備份安裝器版本：{copy_cmd(gemini_entry, harness / 'backup' / f'GEMINI.md.installer.{TODAY}.md')}")
+            print(f"  └─ 3. 還原入口：{relink_cmd(src, gemini_entry)}")
         else:
-            print(f"  └─ 修復：ln -sf {src} {gemini_entry}")
+            print(f"  └─ 修復：{relink_cmd(src, gemini_entry)}")
 
     for copilot_entry in [copilot_entry1, copilot_entry2]:
         if copilot_entry.is_symlink() and Path(copilot_entry.resolve()) == Path(src.resolve()):
@@ -52,14 +86,14 @@ def main():
             problems = 1
             print(f"[問題] {copilot_entry} 不再指向制度庫（可能被安裝器覆蓋成普通檔案）")
             if copilot_entry.exists() and not copilot_entry.is_symlink():
-                print("  ├─ 以下是安裝器寫入的內容與制度庫版本的差異（> 開頭為安裝器新增）：")
-                os.system(f"diff {src} {copilot_entry} 2>/dev/null | head -40 | sed 's/^/  │ /' || true")
+                print("  ├─ 以下是安裝器寫入的內容與制度庫版本的差異（+ 開頭為安裝器新增）：")
+                print_installer_diff(src, copilot_entry)
                 print("  ├─ 修復步驟：")
                 print(f"  │  1. 有價值的新增內容 → 搬到 {harness}/rules/ 新子檔，並在 {src} 路由表加一行")
-                print(f"  │  2. 先備份安裝器版本：cp {copilot_entry} {harness}/backup/copilot-instructions.md.installer.$(date +%F).md")
-                print(f"  └─ 3. 還原入口：ln -sf {src} {copilot_entry}")
+                print(f"  │  2. 先備份安裝器版本：{copy_cmd(copilot_entry, harness / 'backup' / f'copilot-instructions.md.installer.{TODAY}.md')}")
+                print(f"  └─ 3. 還原入口：{relink_cmd(src, copilot_entry)}")
             else:
-                print(f"  └─ 修復：ln -sf {src} {copilot_entry}")
+                print(f"  └─ 修復：{relink_cmd(src, copilot_entry)}")
 
     lines = sum(1 for _ in open(src, encoding="utf-8")) if src.exists() else 0
     if lines <= 60:
@@ -101,6 +135,7 @@ def main():
     else:
         print("結果：發現問題，請依上方指示修復（修完再跑一次本腳本確認）。")
     sys.exit(problems)
+
 
 if __name__ == "__main__":
     main()

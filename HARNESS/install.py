@@ -162,10 +162,13 @@ def ensure_rtk_installed() -> bool:
         command = ["brew", "install", "rtk"]
     elif shutil.which("cargo"):
         command = ["cargo", "install", "--git", RTK_REPO_URL]
-    elif shutil.which("sh") and shutil.which("curl"):
+    elif sys.platform != "win32" and shutil.which("sh") and shutil.which("curl"):
+        # 安裝腳本是 shell script，只適用於 Linux/macOS
         command = ["sh", "-lc", f"curl -fsSL {RTK_INSTALL_SCRIPT} | sh"]
     else:
         print("[錯誤] 找不到可用的安裝方式（brew/cargo/curl+sh）")
+        if sys.platform == "win32":
+            print("       Windows 請先安裝 Rust（rustup）後再執行 cargo install，或手動安裝 rtk")
         return False
 
     print(f"[安裝] {' '.join(command)}")
@@ -181,6 +184,31 @@ def ensure_rtk_installed() -> bool:
 
     print("[錯誤] RTK 安裝失敗")
     return False
+
+def choose_cli_tools(harness: Path) -> str:
+    """在同一個程序內執行 CLI 工具選擇（不用子程序，避免提示被擷取、輸入等待被超時中斷）。
+
+    回傳 "tool=/path,..." 格式字串；跳過時回傳空字串。
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("select_cli_tools", harness / "select-cli-tools.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError("找不到 select-cli-tools.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    print("搜尋已安裝的 AI CLI 工具中…")
+    tools = module.discover_tools()
+    if not tools:
+        print("[略過] 沒有找到任何 AI CLI 工具")
+        return ""
+    selected = module.interactive_selection(tools)
+    if not selected:
+        print("[略過] 跳過 CLI 工具 symlink")
+        return ""
+    return module.format_output(selected)
+
 
 def main():
     harness = Path(__file__).parent.resolve()
@@ -311,14 +339,11 @@ def main():
         print("")
         print("選擇 AI CLI 工具進行 symlink（可選）")
         try:
-            result = subprocess.run([sys.executable, str(harness / "select-cli-tools.py")],
-                                  capture_output=True, text=True, timeout=30)
-            if result.returncode == 0:
-                output = result.stdout.strip().split("\n")[-1] if result.stdout else ""
-                if output and "跳過" not in output:
-                    selected_tools = output
-        except Exception:
-            print("[警告] Python 工具選擇器失敗，跳過 CLI 工具選擇")
+            selected_tools = choose_cli_tools(harness)
+        except (EOFError, KeyboardInterrupt):
+            print("[略過] 無互動輸入，跳過 CLI 工具選擇")
+        except Exception as error:
+            print(f"[警告] CLI 工具選擇失敗（{error}），跳過 CLI 工具選擇")
     
     if selected_tools:
         cli_dir.mkdir(parents=True, exist_ok=True)
@@ -377,15 +402,20 @@ def main():
             choice = input("是否安裝 CodeGraph？(y/N): ").strip().lower()
             if choice in ("y", "yes"):
                 print("\n--- 安裝 CodeGraph ---")
-                result = subprocess.run(
-                    ["npm", "install", "-g", "@colbymchenry/codegraph"],
-                    timeout=120,
-                )
-                if result.returncode == 0:
-                    print("[成功] CodeGraph 已安裝")
-                    print("後續可執行 codegraph install 配置 MCP 伺服器")
+                # Windows 上 npm 實際是 npm.CMD，需用完整路徑才能被 subprocess 找到
+                npm = shutil.which("npm")
+                if npm is None:
+                    print("[錯誤] 找不到 npm，請先安裝 Node.js")
                 else:
-                    print("[錯誤] CodeGraph 安裝失敗，請檢查 npm 是否已安裝")
+                    result = subprocess.run(
+                        [npm, "install", "-g", "@colbymchenry/codegraph"],
+                        timeout=120,
+                    )
+                    if result.returncode == 0:
+                        print("[成功] CodeGraph 已安裝")
+                        print("後續可執行 codegraph install 配置 MCP 伺服器")
+                    else:
+                        print("[錯誤] CodeGraph 安裝失敗，請檢查 npm 是否已安裝")
             else:
                 print("[略過] CodeGraph 未安裝")
         except EOFError:

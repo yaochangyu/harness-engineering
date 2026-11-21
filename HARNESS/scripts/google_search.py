@@ -13,7 +13,8 @@ Google 會擋 agent-browser / webwright 預設 Firefox，此腳本為已驗證�
 
 Chromium 路徑：
     1. 環境變數 CHROMIUM_PATH（指向 chrome 執行檔）
-    2. 否則取 ~/.cache/ms-playwright/ 內最新的 chromium-*/chrome-linux64/chrome
+    2. 否則取 Playwright 快取（Windows: %LOCALAPPDATA%\\ms-playwright，
+       Linux: ~/.cache/ms-playwright，macOS: ~/Library/Caches/ms-playwright）內最新的 chromium-*
     3. 都找不到就交給 Playwright 預設（需先 `npx playwright install chromium`）
 
 遇到異常流量驗證頁（/sorry/）時只回報，不嘗試繞過。
@@ -26,10 +27,32 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-USER_AGENT = (
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/130.0.0.0 Safari/537.36"
-)
+
+def user_agent() -> str:
+    """依平台回傳 User-Agent，避免在 Windows 上宣稱自己是 Linux。"""
+    if sys.platform == "win32":
+        os_token = "Windows NT 10.0; Win64; x64"
+    elif sys.platform == "darwin":
+        os_token = "Macintosh; Intel Mac OS X 10_15_7"
+    else:
+        os_token = "X11; Linux x86_64"
+    return (
+        f"Mozilla/5.0 ({os_token}) AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/130.0.0.0 Safari/537.36"
+    )
+
+
+def playwright_cache_pattern() -> str:
+    """依平台決定 Playwright Chromium 的執行檔搜尋樣式。"""
+    if sys.platform == "win32":
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "ms-playwright"
+        return str(base / "chromium-*" / "chrome-win64" / "chrome.exe")
+    if sys.platform == "darwin":
+        # 未在 macOS 實測，目錄結構依 Playwright 慣例推定
+        base = Path.home() / "Library" / "Caches" / "ms-playwright"
+        return str(base / "chromium-*" / "chrome-mac*" / "Chromium.app" / "Contents" / "MacOS" / "Chromium")
+    base = Path.home() / ".cache" / "ms-playwright"
+    return str(base / "chromium-*" / "chrome-linux64" / "chrome")
 
 
 def find_chromium() -> str | None:
@@ -37,8 +60,7 @@ def find_chromium() -> str | None:
     env_path = os.environ.get("CHROMIUM_PATH")
     if env_path:
         return env_path
-    pattern = str(Path.home() / ".cache" / "ms-playwright" / "chromium-*" / "chrome-linux64" / "chrome")
-    candidates = sorted(glob.glob(pattern))
+    candidates = sorted(glob.glob(playwright_cache_pattern()))
     return candidates[-1] if candidates else None
 
 
@@ -57,7 +79,7 @@ def main() -> int:
         if chromium:
             launch_args["executable_path"] = chromium
         browser = p.chromium.launch(**launch_args)
-        context = browser.new_context(locale="zh-TW", user_agent=USER_AGENT)
+        context = browser.new_context(locale="zh-TW", user_agent=user_agent())
         page = context.new_page()
         page.goto(
             "https://www.google.com/search?hl=zh-TW&q=" + query,

@@ -4,6 +4,7 @@
 讀取 skills-manifest.txt (通用工具) 與 skills-manifest-workflow.txt (工作流)，列出分類清單讓使用者選擇安裝。
 """
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -69,12 +70,19 @@ def install_entries(category_name, entries):
         print(f"[跳過] 未安裝 {category_name}")
         return
 
+    # Windows 上 npx 實際是 npx.CMD，subprocess 不會自動補副檔名，需用完整路徑
+    npx = shutil.which("npx")
+    if npx is None:
+        print("[錯誤] 找不到 npx，請先安裝 Node.js（或確認 npx 在 PATH 中）")
+        print(f"[跳過] {category_name} 無法安裝")
+        return
+
     ok, failed = [], []
     for i, skill, repo in to_install:
         print(f"\n--- 安裝 {skill}（{repo}）---")
         try:
             result = subprocess.run(
-                ["npx", "skills", "add", repo, "-s", skill, "-g", "-y", "-a", "*"],
+                [npx, "skills", "add", repo, "-s", skill, "-g", "-y", "-a", "*"],
                 timeout=180,
             )
             if result.returncode == 0:
