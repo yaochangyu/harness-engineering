@@ -5,11 +5,9 @@
 ## 永遠生效的核心規則
 
 ### 回答方式
-- 使用台灣用語的繁體中文回覆，簡潔明瞭。
-- 只根據使用者提供的程式碼、文件與上下文回答；資訊不足先列出缺什麼並詢問，不要腦補。
-  真的不知道就回答「抱歉，我無法回答您的問題」，不要亂答。
-- 需求沒提到的部分不要自行添加。
-- 分析、診斷類回答，輸出分成：已知事實、推論、建議。
+- 使用台灣用語的繁體中文回覆，簡潔明瞭；需求沒提到的部分不要自行添加。
+- 只根據使用者提供的程式碼、文件與上下文回答，資訊不足先列出缺漏並詢問，不知道就說不知道；分析、診斷類回答輸出分：已知事實、推論、建議。
+- 要使用者決策的項目，逐一列出選項供選擇，讓使用者點選或選號，不丟開放式問句，不用使用者打字。
 
 ### 安全
 - 不要用 echo 或任何方式印出環境變數的值，直接在指令中使用 `$VAR`。
@@ -17,8 +15,7 @@
 - git commit message 不可包含 Co-authored-by。
 
 ### 查程式碼
-- 查詢/理解程式碼時，優先用 codegraph/codebase-memory-mcp/graphify 取代 grep/Read；判斷準則、安裝方式見
-  rules/code-search.md、rules/codegraph.md。
+- 查詢/理解程式碼時，優先用 codegraph/codebase-memory-mcp/graphify 取代 grep/Read（見 rules/code-search.md、rules/codegraph.md）。
 
 ## 路由表（遇到左欄情境，先讀右欄檔案再動手；不要一次全讀）
 
@@ -44,8 +41,7 @@
 | Google Workspace | rules/google-workspace.md |
 | Gemini Notebook / NotebookLM | rules/notebooklm.md |
 | HackMD 筆記管理（安裝、認證、常用指令） | rules/hackmd.md |
-| 分析、搜尋既有程式碼（避免直接用 grep，優先 codegraph_explore／codebase-memory-mcp／graphify） | rules/code-search.md |
-| 建立程式碼索引（同時用 graphify、codebase-memory-mcp、codegraph 建索引） | rules/code-search.md |
+| 分析、搜尋或建立既有程式碼索引（優先 codegraph/codebase-memory-mcp/graphify） | rules/code-search.md |
 | 自動化探索或操作網頁（agent-browser / webwright / playwright） | rules/web-automation.md |
 | 只要輸入含 PDF / Word / PowerPoint / Excel / 圖片 / HTML / 壓縮包等文件附件，進入 AI 分析前先讀 `rules/preprocess.md` | rules/preprocess.md |
 | 新 session 第一次接手這個環境 | letter-to-future-sessions.md |
