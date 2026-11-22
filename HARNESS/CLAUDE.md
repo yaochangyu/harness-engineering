@@ -37,7 +37,7 @@
 | .NET / Cucumber 開發 | rules/dotnet.md |
 | 使用 Python 開發 / 寫腳本 | rules/python.md |
 | rtk / ticket CLI / Google Workspace / LLM wiki / 中文寫作 skills | rules/tools.md |
-| orca-cli 派工非原生 CLI worker（copilot、antigravity 等） | rules/orca-cli-workers.md |
+| 用 Orca（/orchestration、orca-cli、orca-ide）啟動或派工 CLI worker（agy、claude、copilot 等） | rules/orca-cli-workers.md |
 | Google Workspace | rules/google-workspace.md |
 | Gemini Notebook / NotebookLM | rules/notebooklm.md |
 | HackMD 筆記管理（安裝、認證、常用指令） | rules/hackmd.md |

@@ -1,80 +1,50 @@
-# orca-cli 派工非原生 CLI worker（copilot / antigravity）
+# Orca 派工 CLI worker（agy / claude / copilot）
 
-適用情境：用 orca-cli 的 orchestration 指令，把 copilot、antigravity（`agy`）這類
-Orca 沒有完整原生支援的 agent CLI 掛進派工流程時的實測限制與繞過方法。
-啟動指令需帶 `--yolo`（copilot）或 `--dangerously-skip-permissions`（antigravity）
-啟用完整權限，避免自動化執行時卡在互動確認提示。
+適用情境：在 Orca（`/orchestration`、`orca-cli`、`orca-ide`）啟動、管理或派工 CLI worker（`antigravity`/`agy`、`claude`、`copilot` 等）。
+啟動參數須依工具帶權限旗標，避免自動化執行卡在互動確認：
+- `copilot`：`--yolo`
+- `claude`：`--dangerously-skip-permissions`
+- `agy`：`--dangerously-skip-permissions`
 
-## 已知限制總覽（實測，非官方文件）
-- `worker-start --model` 官方只支援 Claude／Codex／Cursor 的 opaque model id：
-  - 對 copilot 帶 `--model`：不報錯，但**默默沒生效**。
-  - 對 antigravity 帶 `--model`：直接回錯
-    `Agent antigravity does not support launch-time model selection`（比 copilot 好抓，至少會報錯）。
-- `worker-start --agent <id>`：`copilot`、`antigravity` 都能被接受並啟動 terminal，
-  但 antigravity 常常在 `agent_readiness` 階段逾時失敗（見下方登入問題）。
-- `dispatch --inject`（把任務直接注入某個已在跑的 terminal）：
-  - `copilot`：可以被偵測到，inject 正常運作。
-  - `antigravity`（`agy`）：**偵測不到**，即使已完全登入、輸入框已就緒，
-    仍回 `no_agent_detected`（`agy` 雖然列在 Orca 錯誤訊息的支援清單名稱裡，
-    這個版本〔Orca CLI 1.4.205〕實測就是偵測不到；之後版本更新後可再重測）。
+## 關鍵環境踩雷（WSL / `orca-ide`，必讀）
 
-## copilot 派工流程
-1. `terminal create --command "copilot --yolo"`
-2. `terminal wait --terminal <handle> --for tui-idle`
-3. 切換模型：**必須用方向鍵導航，不能靠打字篩選**——在 `/model` 選單裡打字
-   只會在畫面下方多出一個獨立的「Search models…」輸入框，不會移動選取游標；
-   打完字直接按 Enter，選到的還是原本游標所在的項目（實測踩過這個雷，
-   誤選到清單第一項而非搜尋到的項目）。
-   - `terminal send --terminal <handle> --text "/model" --enter`
-   - 用 `terminal send --terminal <handle> --text $'\x1b[B'`（方向鍵 Down）
-     一步步移動，每按一次就用 `terminal read` 確認畫面上 `❯` 游標位置，
-     直到停在目標模型上
-   - 確認游標對了之後，`terminal send --terminal <handle> --text "" --enter` 送出選取
-4. `orchestration dispatch --task <task_id> --to <handle> --run <run_id> --inject --json`
-   掛進 orchestration Run。
+1. **所有 `orca-ide` 指令結尾一律加 `</dev/null`**（Python 呼叫時設 `stdin=subprocess.DEVNULL`）：
+   - 在 WSL 執行 `orca-ide`（包含 `skills get`、`status`、`terminal`、`orchestration`）若未關閉 stdin，會無限期掛住（hang）。
+   - **派工 spec / prompt 中也必須明確要求子 agent**：執行任何 `orca-ide` 指令（含 `worker_done`、`ask`、`send`）時結尾務必加上 `</dev/null`，否則子 agent 的 `worker_done` 會卡在背景 `running`，主協調者永遠收不到回報。
+2. **`--spec-file` 不吃 WSL 絕對路徑**：
+   - `orca-ide` 為 Windows 側執行檔，傳 `/tmp/...` 會回 `ENOENT`。
+   - 改用 `--spec "$(cat /tmp/...)"`，或將 spec 放在目前工作目錄下的相對路徑（如 `.scratch/...`）。
+3. **`worker-start` 與 `terminal create --command` 的限制**：
+   - `worker-start --agent antigravity` 或 `--agent claude` 在 WSL 實測常於 `agent_readiness` 階段逾時失敗（並留下 residual terminal，須用 `worker-release --dispatch <id>` 清理）。
+   - `terminal create --command "..."` 在 zsh 初始化時序下可能執行後直接退回 shell prompt（`❯`），不會停留在 CLI。
+   - **最穩解法**：先 `terminal create` 開純終端分頁，再用 `terminal send --enter </dev/null` 手動啟動 CLI。
 
-## antigravity（agy）派工流程
-1. 確認本機有 `agy`（`~/.local/bin/agy`，來自 `~/.gemini/antigravity-cli/`）。
-2. 用 `agy models` 查詢目前實際可選的 model id（名稱會隨版本變動，
-   不要憑印象猜；例如某次查到 `gemini-3.8-flash-medium`）。
-3. 啟動：優先 `terminal create --command "agy --model <id> --dangerously-skip-permissions"`
-   （手動帶 `--model` 有效，跟 `worker-start` 不支援 antigravity 的 `--model` 不同）。
-4. **每個新啟動的 agy process 都可能要求重新互動登入**：畫面顯示
-   「Welcome to the Antigravity CLI. You are currently not signed in.」＋轉圈圖示，
-   即使 `~/.gemini/antigravity-cli/antigravity-oauth-token` 已存在也不會自動套用。
-   這一步無法用指令自動化（沒有 `agy login` 子指令），需請使用者到 Orca App
-   裡對那個 terminal 分頁手動完成登入；登入完成後畫面會出現正常帳號資訊
-   （email、方案）＋模型名稱＋`>` 輸入框。
-5. `dispatch --inject` 目前**必定失敗**（`no_agent_detected`，見上方總覽），
-   改走通用 fallback（見下一節）：`dispatch --return-preamble`（不加 `--inject`）
-   + 手動 `terminal send`。
-6. **超長或多行文字貼不進去**：agy 的輸入框對含真正換行字元（`\n`）的長文字
-   只會顯示成多行預覽掛在那裡，之後不管再按幾次 Enter 都只是換行，不會送出。
-   對策：
-   - 短訊息（單行、不含 `\n`）可以直接送，Enter 正常送出、agent 立刻開始處理。
-   - 需要送完整 preamble（含派工指令說明）時，先把裡面所有換行/多餘空白
-     攤平成單一空格（例如 `re.sub(r'\s+', ' ', text)`），變成一個長單行字串再送出；
-     字串太長（實測約 5000 字元）可能會在輸入框卡住數秒到十幾秒不會自動送出，
-     這時送一次 `terminal send --terminal <handle> --interrupt` 通常能觸發它
-     把已貼入的內容當成一次輸入處理掉（實測有效，底層機制不確定，
-     可能是強制 flush 或取消卡住的 render）。
-   - 送出後務必用 `terminal read` 實際看畫面確認有沒有被處理——
-     這個 provider 的 `prompt.observation` 固定回 `unsupported`，
-     不能只看 `terminal send` 的回傳值判斷有沒有送達。
-7. 收到 `worker_done` 後跟其他 worker 一樣 `worker-retain` 保留待命；
-   因為是走 `dispatch`（非 `worker-start` 建立的 supervised worker），
-   `resource.state` 永遠是 `absent`（`reason: unsupervised`），
-   `worker-retain` 對它只是記錄用（`processAction: none`），terminal 本身
-   要自己顧著別關掉——關掉分頁（`terminal close`）不代表底層 process 被殺
-   （`ptyKilled: false`），已經貼進去但還沒送出的內容之後可能自己被處理掉，
-   事後才收到遲到的 `worker_done`，要留意這個時序陷阱。
+## 實測最穩建置與派工流程（含常駐多 agent 團隊）
 
-## 通用 fallback：任何被 Orca 判定 `no_agent_detected` 的 agent
-1. `orchestration task-create --run <run_id> --spec "..." --task-title "..."` 建立任務。
-2. `orchestration dispatch --task <task_id> --to <handle> --run <run_id> --return-preamble --json`
-   （不加 `--inject`）：取得 `preamble` 文字，同時建立 dispatch 記錄。
-3. 把回傳的 `preamble` 文字用 `terminal send` 貼給該 terminal
-   （注意上面「超長或多行文字貼不進去」那條）。
-4. `orchestration check --wait --types "worker_done,escalation,question" ...` 照常等待。
-5. 收到 `worker_done` 後 `worker-retain` / `worker-release` 照常做，
-   但預期 `resource.state: absent`、`reason: unsupervised`。
+1. **建立 Run**：
+   `orca-ide orchestration run-create --objective "<目標>" --json </dev/null`
+2. **開獨立分頁（清楚標題）**：
+   `orca-ide terminal create --worktree current --title "<agentN: 角色 (模型)>" --json </dev/null`
+3. **手動啟動 CLI（先用 `agy models` 查實際 model id）**：
+   - `agy`：`orca-ide terminal send --terminal <handle> --text "agy --dangerously-skip-permissions --model <id> --effort medium" --enter </dev/null`
+     - 若新開 `agy` 畫面顯示未登入（`You are currently not signed in.`），無 `agy login` 子指令，須請使用者在 Orca App 該分頁手動登入。
+   - `claude`：`orca-ide terminal send --terminal <handle> --text "claude --dangerously-skip-permissions --model sonnet --effort medium" --enter </dev/null`
+   - `copilot`：`orca-ide terminal send --terminal <handle> --text "copilot --yolo" --enter </dev/null`
+     - 切換模型必須用方向鍵導航，**不可靠打字篩選**（打字只會開底部 Search 框，不會移動 `❯` 游標）：送 `"/model"` + Enter 後，用 `$'\x1b[B'` 逐行下移並以 `terminal read` 確認 `❯` 位置再送 Enter。
+4. **確認 CLI 就緒**：
+   `orca-ide terminal read --terminal <handle> --screen --limit 20 </dev/null`，確認畫面已出現輸入框（`>`）。
+5. **建立任務並取得 preamble 派工（通用 fallback）**：
+   - `orca-ide orchestration task-create --run <runId> --task-title "<標題>" --spec "<內容>" --json </dev/null`
+   - `orca-ide orchestration dispatch --task <taskId> --to <handle> --run <runId> --return-preamble --json </dev/null`（不加 `--inject`，因 `agy` 固定回 `no_agent_detected`）
+   - 若為常駐待命團隊，spec 中須註明：**完成初始化確認後回報 `worker_done`（指令結尾加 `</dev/null`），保持分頁開啟待命，不可自行關閉**。
+6. **送出長文字 / preamble 的防卡對策（`agy` 必看）**：
+   - `agy` 輸入框遇到含換行（`\n`）的長文字只會顯示多行預覽，按 Enter 只會換行不會送出。
+   - 送出前先將換行與多餘空白攤平成單一空格（`re.sub(r'\s+', ' ', preamble).strip()`），再以 `terminal send --text <單行> --enter </dev/null` 送出。
+   - 若送出後 `terminal read --screen` 仍顯示 `idle` 且內容停在輸入框（長字串約 3500–5000 字元偶爾發生），補送一次 `orca-ide terminal send --terminal <handle> --interrupt </dev/null` 即可觸發送出。
+   - `agy` 的 `prompt.observation` 固定為 `unsupported`，務必用 `terminal read --screen` 確認已進入 `working` 或已完成，不可只看 `terminal send` 回傳值。
+7. **等待與收尾**：
+   - 啟動與派工完成後結束回合，由 Orca 喚醒；不要寫輪詢腳本（會把信吃掉）。
+   - 收到 `worker_done` 後，`dispatch --return-preamble` 建立的是 unsupervised worker，`worker-retain` 僅作記錄用，終端分頁須自行保留不關閉（`terminal close` 不保證殺掉底層 process）。
+
+## 舊版限制備忘（Orca CLI 1.4.205 實測，參考用）
+- `worker-start --model` 曾對 `copilot` 默默不生效、對 `antigravity` 回 `Agent antigravity does not support launch-time model selection`；1.4.267 起 `worker-start` 已支援 `--model`，但 `agent_readiness` 仍易逾時，建議一律採上方 `terminal create` + `terminal send` 流程。
