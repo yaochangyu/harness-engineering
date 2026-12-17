@@ -104,3 +104,25 @@
 - 標準密碼管理器使用 `pass`。
 - `gpg-agent` 快取與權限細節維持既有設定；需要時再看原檔。
 - fallback 為手動提供密碼或憑證。
+
+## Grafana
+檢查項目：CLI `gcx`、`keyring`、`curl`。
+- skill name：無
+- CLI name：`gcx`
+- 優先使用 `gcx` CLI 查詢與操作 Grafana；透過環境變數（如 `GRAFANA_SERVER`、`GRAFANA_ORG_ID`、`GRAFANA_USER`、`GRAFANA_PASSWORD`）搭配 `keyring` 動態帶入憑證，密碼不落地寫入設定檔。
+- 實際站台、帳號與認證細節見 `~/.claude/env.md`。
+- fallback：透過 Grafana HTTP API + `curl` + `keyring`。
+
+## GitHub / GitLab
+檢查項目：CLI `gh`、`glab`。
+- skill name：無
+- CLI name：GitHub 使用 `gh`；GitLab 使用 `glab`。
+- 安裝判斷、認證與 credential helper 細節見 `rules/git.md`；私密/內網站台細節見 `~/.claude/env.md`。
+- fallback：見 `rules/git.md`（原生 `git` 指令）。
+
+## Elastic Search
+檢查項目：CLI `curl`、`keyring`。
+- skill name：無
+- CLI name：無（不使用 `elastic` CLI）
+- 一律透過 REST API + `curl` + `keyring` 查詢。
+- 實際端點、帳號、虛擬主機 Header 與查詢範例見 `~/.claude/env.md`。
