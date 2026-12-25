@@ -63,7 +63,7 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 | rules/code-search.md | 程式碼分析／搜尋工具依範圍選擇：單一專案用 codegraph，跨專案／多 Repo 用 codebase-memory-mcp＋graphify，避免直接用 grep 的判斷準則 | 分析、搜尋既有程式碼時 |
 | rules/web-automation.md | 網頁自動化探索三工具（agent-browser/webwright/playwright）選擇、安裝、實踐驗證 | 需要自動化探索或操作網頁時 |
 | rules/tools-install-check.md | 工具安裝前判斷通用慣例（4 步驟：查 skill/查 CLI/引導安裝/fallback），供 rules/tools.md 各章節引用 | rules/tools.md 內任何工具的「使用前判斷是否已安裝」步驟 |
-| rules/preprocess.md | 文件 / PDF / Office / 圖片分析前處理（markitdown） | 任何文件型輸入進 AI 分析前 |
+| rules/preprocess.md | 文件 / PDF / Office / 圖片分析前處理（pdf-inspector / markitdown） | 任何文件型輸入進 AI 分析前 |
 | env.example.md | 個人環境配置範本（實際值填在 `~/.claude/env.md`，不進版控） | 新機器安裝後填一次 |
 | select-cli-tools.py | 互動式 AI CLI 工具選擇器（Python，跨平台） | install.py 自動執行 |
 | skills-manifest.txt | 全域通用工具類 skills 安裝清單（`repo,skill`，一行一條） | install-skills.py 讀取通用工具清單 |
