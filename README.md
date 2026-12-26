@@ -114,11 +114,9 @@ uv run HARNESS/check_harness.py
 
 ```
 skills/
-├── harness-install/             # Claude Code 專案層級 skill：安裝精靈
-│   ├── SKILL.md
-│   └── CLI-TOOLS-GUIDE.md
-└── mattpocock-workflow/         # 端到端軟體工程工作流 custom skill
-    └── SKILL.md
+└── harness-install/             # Claude Code 專案層級 skill：安裝精靈
+    ├── SKILL.md
+    └── CLI-TOOLS-GUIDE.md
 
 HARNESS/
 ├── AI-INSTRUCTIONS-MAPPING.md
@@ -143,7 +141,6 @@ HARNESS/
 │   ├── orca-cli-workers.md      # Orca 操作：開 worktree 與對話、指令樣板、等待回報、收尾
 │   ├── model-routing.md         # 模型選擇：工單模型表、subagent 選型、換工具、升降級
 │   ├── workflow.md              # 舊版 plan.md 流程（已由 v2 取代）
-│   ├── mattpocock-workflow.md   # 舊版高階工作流條文（已由 v2 取代）
 │   ├── dotnet.md                # .NET / Cucumber 開發原則
 │   ├── python.md                # Python 開發原則（uv）
 │   ├── tools.md                 # rtk / ctx7 / ticket CLI / Workspace / 寫作 skills
@@ -155,29 +152,33 @@ HARNESS/
 
 各檔案的詳細用途與讀取時機，見 [`HARNESS/README.md`](HARNESS/README.md)。
 
-## 高階工程工作流程與技能安裝 (mattpocock-workflow)
+## 工作流程 v2 與技能安裝
 
-本專案提供整合 **Matt Pocock 技能庫** 與 **Harness 本地規範** 的端到端工作流程（含需求對齊、規格拆解、工單開發、先寫測試與代碼審查）。
+新功能、bug 和多步驟工作都走 [`HARNESS/rules/workflow-v2.md`](HARNESS/rules/workflow-v2.md)，入口 `CLAUDE.md` 會自動帶到，不用下指令。
 
-### 1. 觸發方式
-* 在 AI 對話中下達 **`/mattpocock-workflow`**。
-* 或對 AI 說明：「*請進行高階工作流/雙軸審查*」，AI 便會自動路由讀取 [`HARNESS/rules/workflow-v2.md`](HARNESS/rules/workflow-v2.md)。
-
-### 2. 所需子技能之 `npx skills` 安裝方式
-當執行高階工作流時，若環境缺乏子技能（`grill-with-docs`, `to-spec`, `to-tickets`, `tdd`, `code-review`, `domain-modeling`, `setup-matt-pocock-skills`），可以使用 `npx skills` 進行安裝：
-
-* **全域安裝 (Global)**：將子技能安裝至全域 (`~/.agents/skills/`)，所有專案皆可調用：
-  ```bash
-  npx skills add https://github.com/mattpocock/skills -s setup-matt-pocock-skills -s grill-with-docs -s to-spec -s to-tickets -s tdd -s code-review -s domain-modeling -g -y -a '*'
+### 1. 怎麼開始
+* **一般情況**：直接說要做什麼。需求不清楚時，AI 會用 `/grill-with-docs` 問你，再用 `/to-spec`、`/to-tickets` 轉成規格與工單。
+* **全自動**：開頭寫「全自動，不用問我」，由 AI 互相盤問、開單、實作並併回主分支，不會推送：
+  ```
+  全自動，不用問我。
+  想法：<要做什麼>
+  目標：<怎樣算完成>
+  不做：<明確排除的範圍>
   ```
 
-* **專案本機安裝 (Project)**：僅安裝至當前專案的 `.agents/skills/` 目錄：
-  ```bash
-  npx skills add https://github.com/mattpocock/skills -s setup-matt-pocock-skills -s grill-with-docs -s to-spec -s to-tickets -s tdd -s code-review -s domain-modeling -y -a '*'
-  ```
+專案需要有工單系統，並安裝 [Orca](https://github.com/stablyai/orca)；缺少任一項時改用計畫書。每個專案第一次使用前，先執行一次 `/setup-matt-pocock-skills`。
 
-* **透過 Harness 制度庫自動安裝**：
-  若執行 `uv run HARNESS/install-skills.py`，安裝器會自動讀取 [`HARNESS/skills-manifest-workflow.txt`](HARNESS/skills-manifest-workflow.txt) 並提示安裝。
+### 2. 安裝所需的 skill
+* **用安裝器（建議）**：讀取 [`HARNESS/skills-manifest-workflow.txt`](HARNESS/skills-manifest-workflow.txt)，列出缺少的項目，同意後安裝到全域。
+  ```bash
+  uv run HARNESS/install-skills.py
+  ```
+* **手動安裝**：以下裝到全域；只裝在目前專案時拿掉 `-g`。
+  ```bash
+  npx skills add https://github.com/mattpocock/skills -s setup-matt-pocock-skills -s grill-with-docs -s grilling -s domain-modeling -s to-spec -s to-tickets -s implement-spec -s tdd -s code-review -g -y -a '*'
+  npx skills add https://github.com/DietrichGebert/ponytail -s ponytail -g -y -a '*'
+  npx skills add https://github.com/stablyai/orca -s orca-cli -g -y -a '*'
+  ```
 
 ### 3. 技能更新與刪除方式 (Update & Remove)
 
@@ -200,7 +201,7 @@ HARNESS/
 
 - 要修改任何制度檔，先讀 `HARNESS/maintenance-protocol.md`。
 - `CLAUDE.md` 超過 60 行即為警訊；新規則一律進 `rules/` 子檔並在路由表加一行。
-- 搬移 repo 後重跑 `uv run HARNESS/install.py` 即可，路徑會自動改寫。
+- 搬移 repo 後重跑 `uv run HARNESS/install.py` 即可，會重建各 Agent 的 symlink。
 - 所有腳本均為 Python（`*.py`），支援 Windows/WSL/Linux，無外部依賴。
 
 ## 命令行工具
