@@ -15,6 +15,8 @@
 - **herdr**：`herdr worktree create --cwd <repo> --branch <分支> --base <主分支> --path ../.worktrees/<專案>/<單號>-<slug> --no-focus`
 - **git**：`git worktree add -b <分支> ../.worktrees/<專案>/<單號>-<slug> <主分支>`
 
+實作子代理的 worktree 開在該單 worktree 的旁邊，由 worktree 對話先用 `git worktree add` 開好，再把絕對路徑交給子代理。不用 Agent 工具的 `isolation: "worktree"`，它固定開在 repo 裡面的 `.claude/worktrees/`。
+
 ```bash
 # 開 worktree 並啟動對話；取 result.worktree.path 與 result.launch.outcome.sessionId
 orca-ide worktree create --repo name:<repo> --name <單號>-<slug> --issue <單號> --base-branch <主分支> --no-parent <啟動參數> --prompt '<第一段指令>' --json </dev/null
@@ -40,8 +42,8 @@ orca-ide agent read orca_session_id:<sessionId> --json </dev/null
 
 | 段落 | 回報檔 | 指令 |
 |---|---|---|
-| 步驟 1、2 | `test.md` | `先讀 CLAUDE.md 與 <工單>，為 #<單號> 撰寫測試案例：<測試寫法>。不寫產品程式。實跑確認每個新案例都因功能未實作而紅燈，不是編譯、環境或步驟錯誤；斷言「不顯示」前先等畫面載入完成，避免假綠。<隔離環境>。接著派審查子代理：<步驟 2 審查>。依裁定修正測試並重新確認紅燈。` |
-| 步驟 3、4 | `dev.md` | `/implement-spec 先用 Skill 工具載入 ponytail，並要求每個實作子代理也先載入。只做 #<單號>，不做其他單。以目前分支為整合分支，不另開整合分支、不開 PR；子代理的 worktree 完成後併回本分支並清除。略過內建的 code-review。先讀 CLAUDE.md、<工單>、.scratch/test.md 與 .scratch/review-test.md。只跑本單相關的測試，回報寫明跑了哪些。<隔離環境>；子代理共用這一套，不可同時起兩套。完成後派審查子代理：<步驟 4 審查>。修正其中的明確缺陷，涉及決策的列入回報。` |
+| 步驟 1、2 | `test.md` | `先讀 CLAUDE.md 與 <工單>，為 #<單號> 撰寫測試案例：<測試寫法>。不寫產品程式。實跑確認每個新案例都因功能未實作而紅燈，不是編譯、環境或步驟錯誤；斷言「不顯示」前先等畫面載入完成，避免假綠。只跑新增與受影響的案例，不跑完整測試（<完整測試>）。<隔離環境>。接著派審查子代理：<步驟 2 審查>。依裁定修正測試並重新確認紅燈。` |
+| 步驟 3、4 | `dev.md` | `/implement-spec 先用 Skill 工具載入 ponytail，並要求每個實作子代理也先載入。只做 #<單號>，不做其他單。以目前分支為整合分支，不另開整合分支、不開 PR；子代理的 worktree 由你執行 git worktree add -b <單號>-impl-<序號> ../<單號>-impl-<序號> 開好，把絕對路徑交給它並要求只在該處工作，不用 Agent 工具的 isolation 參數；完成後併回本分支並清除。略過內建的 code-review。先讀 CLAUDE.md、<工單>、.scratch/test.md 與 .scratch/review-test.md。你和子代理都只跑本單相關的測試，不跑完整測試（<完整測試>），回報寫明跑了哪些。<隔離環境>；子代理共用這一套，不可同時起兩套。完成後派審查子代理：<步驟 4 審查>。修正其中的明確缺陷，涉及決策的列入回報。` |
 | 補修 | `fix1.md`、`fix2.md`… | `/ponytail 讀 .scratch/<來源回報檔>，修正其中的 <項目>，只跑本單相關的測試，回報寫明跑了哪些。<隔離環境>。` |
 | 併回前 | `merge.md` | `最新的 <主分支> 已併入本分支，跑完整測試（<完整測試>），不改程式，逐一列出各組測試的結果。<隔離環境>。` |
 
@@ -51,8 +53,8 @@ orca-ide agent read orca_session_id:<sessionId> --json </dev/null
 
 | 用途 | 回報檔 | 交給子代理的內容 |
 |---|---|---|
-| 步驟 2 審查 | `review-test.md` | `先讀 CLAUDE.md、<工單>，唯讀審查 #<單號> 的測試案例：對照驗收條件、規格、ADR，找漏測、假綠、假紅與無法落地的步驟。每個問題直接裁定怎麼改。` |
-| 步驟 4 審查 | `review-code.md` | `使用 Skill 工具執行 code-review skill（Matt Pocock 的雙軸審查），固定點為 <主分支>，規格為 <工單> 與其連結的規格文件。只審查，不改程式。把發現分成「明確缺陷」與「涉及決策」。` |
+| 步驟 2 審查 | `review-test.md` | `先讀 CLAUDE.md、<工單>，唯讀審查 #<單號> 的測試案例：對照驗收條件、規格、ADR，找漏測、假綠、假紅與無法落地的步驟。每個問題直接裁定怎麼改。需要實跑時只跑本單的案例，不跑完整測試（<完整測試>）。` |
+| 步驟 4 審查 | `review-code.md` | `使用 Skill 工具執行 code-review skill（Matt Pocock 的雙軸審查），固定點為 <主分支>，規格為 <工單> 與其連結的規格文件。只審查，不改程式。需要實跑時只跑本單相關的測試，不跑完整測試（<完整測試>），並把這條轉達給你派的子代理。把發現分成「明確缺陷」與「涉及決策」。` |
 | 仲裁 | `arbitrate1.md`… | `先讀 CLAUDE.md 與 <相關檔案>，針對 <問題> 裁定作法並說明理由，不改檔案。` |
 
 型號用審查欄，指定方式見 [model-routing.md](model-routing.md)「審查子代理的型號」。
