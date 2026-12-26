@@ -231,35 +231,6 @@ def main():
             selected_tools = arg.split("=", 1)[1]
             break
     
-    old_path = None
-    if src.exists():
-        for line in src.read_text(encoding="utf-8").splitlines():
-            if "（下稱 HARNESS）" in line:
-                import re
-                match = re.search(r"`([^`]+)`（下稱 HARNESS）", line)
-                if match:
-                    old_path = match.group(1).rstrip("/")
-                    break
-    
-    if old_path and old_path != str(harness):
-        print(f"[更新] repo 位置改變：{old_path} → {harness}")
-        backup_dir = harness / "backup"
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        backup_file = backup_dir / f"CLAUDE.md.before-install.{datetime.now().strftime('%Y-%m-%d')}.md"
-        shutil.copy(src, backup_file)
-        
-        for f in list(harness.glob("*.md")) + list(harness.glob("*.py")) + list(harness.glob("rules/*.md")):
-            if not f.is_file():
-                continue
-            try:
-                content = f.read_text(encoding="utf-8")
-                if old_path in content:
-                    content = content.replace(old_path, str(harness))
-                    f.write_text(content, encoding="utf-8")
-                    print(f"       已改寫：{f}")
-            except Exception:
-                pass
-    
     if entry.is_symlink() and Path(entry.resolve()) == Path(src.resolve()):
         print(f"[OK] 入口 symlink 已存在且正確，無需變更")
     else:

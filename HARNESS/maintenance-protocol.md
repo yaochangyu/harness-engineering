@@ -24,7 +24,8 @@
 - 刪除 backup/ 目錄下的任何檔案。
 
 ## 2. 改檔前的固定動作
-1. 備份：`cp {檔案} /home/yao/projects/harness-engineering/HARNESS/backup/{檔名}.{YYYY-MM-DD}.md`
+指令都在 harness-engineering 的 repo 根目錄執行。
+1. 備份：`cp HARNESS/{檔案} HARNESS/backup/{檔名}.{YYYY-MM-DD}.md`
    （同日多次修改，備份一次即可）。
 2. 改完 read-back 驗證（重新讀取、確認改動落地且沒破壞其他段落）。
 3. 不另外維護版本歷史段落。
@@ -57,9 +58,9 @@
 
 任何會動到 `~/.claude/` 的安裝（框架、外掛、Claude Code 升級）做完後：
 
-1. 跑健康檢查：
+1. 在 harness-engineering 的 repo 根目錄跑健康檢查：
    ```
-   uv run /home/yao/projects/harness-engineering/HARNESS/check_harness.py
+   uv run HARNESS/check_harness.py
    ```
    它會檢查：入口 symlink 是否被覆蓋、事實來源是否被 append 汙染、
    `~/.claude/rules/` 是否冒出新的自動載入檔、制度庫關鍵檔是否齊全。
@@ -69,7 +70,6 @@
 ## 6. HARNESS 搬家或改名後
 
 1. 在新位置重跑 `uv run HARNESS/install.py`，重建入口 symlink（路由由 symlink 解析）。
-2. 更新本檔內寫死的絕對路徑。
-3. 跑 `check_harness.py` 確認。
+2. 跑 `check_harness.py` 確認。
 
 ## 7. 待整理區（跨專案教訓先丟這裡，滿 5 條就依第 4 節處理）

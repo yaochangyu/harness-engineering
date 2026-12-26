@@ -18,12 +18,12 @@ description: 安裝並初始化本 repo 的 harness 制度庫（symlink、個人
 ════════════════════════════════════════════
 
 ✓ 已安裝：
-  1. claude          → /home/yao/.local/bin/claude
-  2. codex           → /home/yao/.nvm/versions/node/v22.20.0/bin/codex
-  3. copilot         → /home/yao/.nvm/versions/node/v22.20.0/bin/copilot
-  4. gemini          → /home/yao/.nvm/versions/node/v22.20.0/bin/gemini
-  5. hermes          → /home/yao/.local/bin/hermes
-  6. opencode        → /home/yao/.nvm/versions/node/v22.20.0/bin/opencode
+  1. claude          → ~/.local/bin/claude
+  2. codex           → ~/.nvm/versions/node/v22.20.0/bin/codex
+  3. copilot         → ~/.nvm/versions/node/v22.20.0/bin/copilot
+  4. gemini          → ~/.nvm/versions/node/v22.20.0/bin/gemini
+  5. hermes          → ~/.local/bin/hermes
+  6. opencode        → ~/.nvm/versions/node/v22.20.0/bin/opencode
 
 選擇要 symlink 的工具：
   a = 全部已安裝
@@ -56,7 +56,6 @@ description: 安裝並初始化本 repo 的 harness 制度庫（symlink、個人
 
 腳本是冪等的，會自動：
 - 運行 AI CLI 工具選擇器（互動式選擇要 symlink 的工具）
-- 改寫制度檔內的 HARNESS 路徑（repo 位置變了才改）
 - 備份既有的 `~/.claude/CLAUDE.md`
 - 建立入口 symlink
 - 根據選擇在 `~/.claude/cli/` 建立 CLI 工具的 symlink

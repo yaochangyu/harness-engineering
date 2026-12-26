@@ -1,6 +1,6 @@
 # AI 代理指令檔完整位置對應表
 
-基於實際檢查結果和 PowerShell 腳本配置。
+基於實際檢查結果和 PowerShell 腳本配置。`HARNESS/…` 是相對於 harness-engineering repo 根目錄的路徑。
 
 ## 已確認的文件位置
 
@@ -11,7 +11,7 @@
 | **Copilot** | `/mnt/d/lab/github-copilot/.github/copilot-instructions.md` | 10.1K | GitHub Copilot 主要指令檔 |
 | **Copilot (舊版)** | `/mnt/d/lab/github-copilot/.github/copilot-instructions-old.md` | 5.6K | 備份/舊版本 |
 | **通用準則** | `/mnt/d/lab/github-copilot/.github/通用準則.md` | 1.0K | 共用指導原則 |
-| **Claude** | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` | 主入口 | harness 制度檔 |
+| **Claude** | `HARNESS/CLAUDE.md` | 主入口 | harness 制度檔 |
 
 ### Windows 用戶家目錄映射（由 link-ai-instructions.ps1 建立）
 
@@ -19,23 +19,23 @@
 |--------|------|------|------|
 | **Copilot** | `%USERPROFILE%\.github\copilot-instructions.md` | `/mnt/d/lab/github-copilot/.github/copilot-instructions.md` | Hard Link / SymLink |
 | **Copilot** | `%USERPROFILE%\.copilot\copilot-instructions.md` | `/mnt/d/lab/github-copilot/.github/copilot-instructions.md` | Hard Link / SymLink |
-| **Claude** | `%USERPROFILE%\.claude\CLAUDE.md` | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` | SymLink (WSL path) |
-| **Gemini / Antigravity** | `%USERPROFILE%\.gemini\GEMINI.md` | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` (WSL) | SymLink |
+| **Claude** | `%USERPROFILE%\.claude\CLAUDE.md` | `HARNESS/CLAUDE.md` | SymLink (WSL path) |
+| **Gemini / Antigravity** | `%USERPROFILE%\.gemini\GEMINI.md` | `HARNESS/CLAUDE.md` (WSL) | SymLink |
 
 ### WSL/Linux 用戶家目錄映射（由 install.py 建立）
 
 | AI 代理 | 位置 | 指向 | 類型 | 狀態 |
 |--------|------|------|------|------|
-| **Copilot** | `~/.github/copilot-instructions.md` | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
-| **Copilot** | `~/.copilot/copilot-instructions.md` | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
-| **Claude** | `~/.claude/CLAUDE.md` | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
-| **Gemini / Antigravity** | `~/.gemini/GEMINI.md` | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
+| **Copilot** | `~/.github/copilot-instructions.md` | `HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
+| **Copilot** | `~/.copilot/copilot-instructions.md` | `HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
+| **Claude** | `~/.claude/CLAUDE.md` | `HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
+| **Gemini / Antigravity** | `~/.gemini/GEMINI.md` | `HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
 | **Hermes** | `~/.hermes/SOUL.md` | ⚠️ 源檔未找到 | SymLink | ❌ 待建立 |
 
 ## harness-engineering 完整結構
 
 ```
-/home/yao/projects/harness-engineering/
+harness-engineering/
 ├── HARNESS/
 │   ├── CLAUDE.md                          # ← Claude 主指令檔（symlink 目標）
 │   ├── AI-INSTRUCTIONS-MAPPING.md         # 本檔：AI 代理指令檔位置對應表
@@ -68,14 +68,14 @@
 ↓ Symlink 到
 
 ~/.claude/
-├── CLAUDE.md → /home/yao/projects/harness-engineering/HARNESS/CLAUDE.md
+├── CLAUDE.md → HARNESS/CLAUDE.md
 ├── cli/
-│   ├── claude → /home/yao/.local/bin/claude
-│   ├── codex → /home/yao/.nvm/versions/.../bin/codex
-│   ├── copilot → /home/yao/.nvm/versions/.../bin/copilot
-│   ├── gemini → /home/yao/.nvm/versions/.../bin/gemini
-│   ├── hermes → /home/yao/.local/bin/hermes
-│   └── opencode → /home/yao/.nvm/versions/.../bin/opencode
+│   ├── claude → ~/.local/bin/claude
+│   ├── codex → ~/.nvm/versions/.../bin/codex
+│   ├── copilot → ~/.nvm/versions/.../bin/copilot
+│   ├── gemini → ~/.nvm/versions/.../bin/gemini
+│   ├── hermes → ~/.local/bin/hermes
+│   └── opencode → ~/.nvm/versions/.../bin/opencode
 └── ...（其他目錄）
 ```
 
@@ -106,16 +106,16 @@
 | 平台 | 編輯位置 | 實際指向 |
 |-----|--------|--------|
 | Windows | `%USERPROFILE%\.copilot\copilot-instructions.md` | `/mnt/d/lab/github-copilot/.github/copilot-instructions.md` |
-| WSL/Linux | `~/.copilot/copilot-instructions.md` | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` |
-| 源檔位置 | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` | ← 直接編輯這個（Windows 下為 `/mnt/d/...`） |
+| WSL/Linux | `~/.copilot/copilot-instructions.md` | `HARNESS/CLAUDE.md` |
+| 源檔位置 | `HARNESS/CLAUDE.md` | ← 直接編輯這個（Windows 下為 `/mnt/d/...`） |
 
 ### 查詢場景 2：「我要編輯 Claude 的制度檔」
 
 | 平台 | 編輯位置 | 實際指向 |
 |-----|--------|--------|
 | Windows | `%USERPROFILE%\.claude\CLAUDE.md` | → WSL path |
-| WSL/Linux | `~/.claude/CLAUDE.md` | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` |
-| 源檔位置 | `/home/yao/projects/harness-engineering/HARNESS/CLAUDE.md` | ← 直接編輯這個 |
+| WSL/Linux | `~/.claude/CLAUDE.md` | `HARNESS/CLAUDE.md` |
+| 源檔位置 | `HARNESS/CLAUDE.md` | ← 直接編輯這個 |
 
 ### 查詢場景 3：「我要用某個 AI CLI 工具」
 

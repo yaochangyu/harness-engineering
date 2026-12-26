@@ -17,9 +17,9 @@
 
 ✓ 已安裝：
   1. copilot
-     → /home/yao/.nvm/versions/node/v22.20.0/bin/copilot
+     → ~/.nvm/versions/node/v22.20.0/bin/copilot
   2. opencode
-     → /home/yao/.nvm/versions/node/v22.20.0/bin/opencode
+     → ~/.nvm/versions/node/v22.20.0/bin/opencode
 
 ✗ 未安裝（可自行安裝後重跑安裝程序）：
   - codex
@@ -43,8 +43,8 @@
 根據你的選擇，系統會在 `~/.claude/cli/` 目錄建立 symlink：
 
 ```bash
-[OK] 已建立：~/.claude/cli/copilot → /home/yao/.nvm/versions/node/v22.20.0/bin/copilot
-[OK] 已建立：~/.claude/cli/opencode → /home/yao/.nvm/versions/node/v22.20.0/bin/opencode
+[OK] 已建立：~/.claude/cli/copilot → ~/.nvm/versions/node/v22.20.0/bin/copilot
+[OK] 已建立：~/.claude/cli/opencode → ~/.nvm/versions/node/v22.20.0/bin/opencode
 ```
 
 之後可以直接用：
@@ -88,7 +88,7 @@
 ```
 請輸入選擇: (按 Enter)
 → 跳過 CLI symlink，只做核心安裝
-之後手動執行：uv run ~/projects/harness-engineering/HARNESS/select-cli-tools.py
+之後在 repo 根目錄手動執行：uv run HARNESS/select-cli-tools.py
 ```
 
 ### 情境 4：安裝了新工具後重跑
@@ -121,7 +121,7 @@ rm ~/.claude/cli/copilot
 rm -rf ~/.claude/cli/
 ```
 
-若要重新配置：
+若要重新配置，在 repo 根目錄執行：
 ```bash
-uv run ~/projects/harness-engineering/HARNESS/install.py --cli-tools="copilot=/path/to/copilot"
+uv run HARNESS/install.py --cli-tools="copilot=/path/to/copilot"
 ```

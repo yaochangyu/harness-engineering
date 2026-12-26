@@ -77,5 +77,5 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 
 ## 搬移與還原
 
-- 搬移本目錄時：在新位置重跑 `uv run HARNESS/install.py` 重建各 Agent 的 symlink，再更新 `maintenance-protocol.md` 內寫死的絕對路徑。
+- 搬移本目錄時：在新位置重跑 `uv run HARNESS/install.py` 重建各 Agent 的 symlink。
 - 還原舊制度：`ln -sf /mnt/d/lab/github-copilot/.github/copilot-instructions.md ~/.claude/CLAUDE.md`，其餘 Agent 亦同理。

@@ -88,10 +88,9 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
    - **Antigravity**：建立 `~/.gemini/GEMINI.md` 軟連結。
    - **Copilot CLI**：建立 `~/.github/copilot-instructions.md` 與 `~/.copilot/copilot-instructions.md` 軟連結。
 3. 備份既有的提示詞實體檔案（若存在）。
-4. 偵測 repo 實際位置，位置變了就改寫制度檔內的 HARNESS 路徑。
-5. 列出全域 skills 安裝清單（`HARNESS/skills-manifest.txt`），詢問是否安裝；同意才逐條安裝到全域。
-6. 建立個人環境配置檔 `~/.claude/env.md`（若不存在時從 `env.example.md` 複製）。
-7. 跑一次健康檢查。
+4. 列出全域 skills 安裝清單（`HARNESS/skills-manifest.txt`），詢問是否安裝；同意才逐條安裝到全域。
+5. 建立個人環境配置檔 `~/.claude/env.md`（若不存在時從 `env.example.md` 複製）。
+6. 跑一次健康檢查。
 
 ## 個人配置與公開範圍
 
