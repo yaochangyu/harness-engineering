@@ -263,6 +263,25 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
 
+    def test_prunable_worktree_recreated_dir_returns_problem(self) -> None:
+        """prunable worktree 原路徑被重建為普通目錄含 HARNESS/CLAUDE.md 時，應視為 [問題] 且 exit code 1。"""
+        wt_prunable = self._create_worktree("wt-prunable", "feat/wt-prunable")
+        shutil.rmtree(wt_prunable)
+
+        recreated_claude = wt_prunable / "HARNESS" / "CLAUDE.md"
+        recreated_claude.parent.mkdir(parents=True, exist_ok=True)
+        recreated_claude.write_text(FIXTURE_CLAUDE_MD, encoding="utf-8")
+
+        broken_rel = Path(".claude/CLAUDE.md")
+        claude_entry = self.fake_home / broken_rel
+        claude_entry.unlink()
+        claude_entry.symlink_to(recreated_claude)
+
+        result = self._run_check(self.main_repo)
+
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
+
     def test_worktree_unrelated_symlink_returns_problem(self) -> None:
         """在 git worktree 執行時，入口 symlink 指向無關檔案應維持 [問題] 與 exit code 1。"""
         wt_dir = self._create_worktree()

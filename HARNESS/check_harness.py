@@ -55,11 +55,15 @@ def get_valid_targets(harness: Path, src: Path) -> set[Path]:
     except (OSError, subprocess.SubprocessError, ValueError):
         return targets
 
-    for line in wt_out.splitlines():
-        if line.startswith("worktree "):
-            candidate = Path(line.removeprefix("worktree ")) / rel_src
-            if candidate.exists():
-                targets.add(candidate.resolve())
+    for block in wt_out.strip().split("\n\n"):
+        block_lines = block.splitlines()
+        if not block_lines or not block_lines[0].startswith("worktree "):
+            continue
+        if any(line == "bare" or line.startswith("prunable") for line in block_lines[1:]):
+            continue
+        candidate = Path(block_lines[0].removeprefix("worktree ")) / rel_src
+        if candidate.is_file():
+            targets.add(candidate.resolve())
     return targets
 
 
