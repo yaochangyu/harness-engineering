@@ -78,7 +78,7 @@
 
 ## 5. Orca 操作
 
-開 worktree 與 tab、送指令、派審查子代理、等回報、換工具與收尾，都照 [orca-cli-workers.md](orca-cli-workers.md)。
+開 worktree 與 tab、送指令、派審查子代理、等回報、換工具與收尾，都照 [orca-cli-workers.md](orca-cli-workers.md)。開 worktree 的 fallback 順序：**Orca worktree → `herdr worktree` → `git worktree`**。
 
 ## 6. 計畫書（非工單的多步驟工作）
 

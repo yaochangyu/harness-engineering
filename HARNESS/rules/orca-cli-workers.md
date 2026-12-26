@@ -4,6 +4,8 @@
 
 ## 開 worktree 與 tab
 
+開 worktree 的 fallback 順序：**`orca` worktree → `herdr worktree`（`herdr worktree create --cwd <repo> --branch <分支> --base <主分支>`）→ `git worktree`**；沒有 Orca worktree 時改用 `herdr worktree`，仍不可用最後才用 `git worktree`。
+
 ```bash
 orca-ide worktree create --repo name:<repo> --name <單號>-<slug> --issue <單號> --base-branch <主分支> --no-parent --json </dev/null
 orca-ide terminal create --worktree name:<單號>-<slug> --title "步驟1 寫測試" --json </dev/null   # 取 result.terminal.handle
