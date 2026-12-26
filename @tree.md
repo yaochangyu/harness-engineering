@@ -40,8 +40,8 @@
 - [preprocess.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/preprocess.md) - 文件 / PDF / Office / 圖片分析前處理規範
 - [git.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/git.md) - Git commit, MR 與憑證安全規範
 - [workflow-v2.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/workflow-v2.md) - 目前的工作流程（分流、對齊、工單、計畫書）
-- [workflow.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/workflow.md) - plan.md, .issues, tree.md 工作流程
-- [mattpocock-workflow.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/mattpocock-workflow.md) - 高階軟體工程實作工作流條文
+- [workflow.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/workflow.md) - plan.md, .issues, tree.md 工作流程（已由 v2 取代）
+- [mattpocock-workflow.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/mattpocock-workflow.md) - 高階軟體工程實作工作流條文（已由 v2 取代）
 - [dotnet.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/dotnet.md) - .NET 與 Cucumber 開發原則
 - [python.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/python.md) - Python 開發原則（uv）
 - [omc.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/omc.md) - oh-my-claudecode (OMC) 多代理協作層
