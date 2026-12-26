@@ -5,9 +5,12 @@ HARNESS/check_harness.py 的隔離自動化測試。
 涵蓋情境：
 - 主 repo 正常 symlink -> [OK], exit code 0
 - git worktree 執行時入口 symlink 指向主 worktree -> [OK], 顯示指向路徑, 不改動 symlink, exit code 0
+- git worktree 執行時入口 symlink 指向同一 repo 另一非主 worktree -> [OK], 顯示指向路徑, 不改動 symlink, exit code 0
+- git worktree 下指向另一獨立 git repo 的 HARNESS/CLAUDE.md -> [問題], exit code 1
+- 斷掉的 symlink（目標 worktree 已移除或檔案不存在）-> [問題], exit code 1
 - git worktree / 主 repo 下入口不存在或指向無關檔案 -> [問題], exit code 1
-- 入口被普通檔案覆蓋 -> [問題], exit code 1
-- 非 git 環境正常 symlink -> [OK], exit code 0
+- 入口被普通檔案覆蓋 -> [問題] 且含差異與修復提示, exit code 1
+- 非 git 環境正常 symlink -> [OK], exit code 0；指向無關檔案 -> [問題], exit code 1
 """
 
 import os
@@ -28,27 +31,18 @@ ENTRY_REL_PATHS = (
     Path(".copilot/copilot-instructions.md"),
 )
 
-
-def _run_git(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    """在指定目錄執行 git 指令，失敗時直接拋出例外。"""
-    return subprocess.run(
-        ["git", *args],
-        cwd=str(cwd),
-        check=True,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
+FIXTURE_CLAUDE_MD = "# Test Harness CLAUDE\n\nMinimal test fixture.\n"
 
 
 def _copy_harness_tree(dst_repo: Path) -> Path:
-    """複製專案 HARNESS 目錄到暫存目錄，排除備份與測試快取。"""
+    """複製專案 HARNESS 目錄到暫存目錄，排除備份與測試快取並固定 CLAUDE.md 行數。"""
     dst_harness = dst_repo / "HARNESS"
     shutil.copytree(
         HARNESS_SRC_DIR,
         dst_harness,
         ignore=shutil.ignore_patterns("backup", "__pycache__", "tests", "*.pyc"),
     )
+    (dst_harness / "CLAUDE.md").write_text(FIXTURE_CLAUDE_MD, encoding="utf-8")
     return dst_harness
 
 
@@ -71,49 +65,129 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         self.fake_home = self.root / "home"
         self.fake_home.mkdir(parents=True, exist_ok=True)
 
-        self.main_repo = self.root / "main-repo"
-        self.main_repo.mkdir(parents=True, exist_ok=True)
-        _copy_harness_tree(self.main_repo)
-
-        _run_git(self.main_repo, "init")
-        _run_git(self.main_repo, "config", "user.name", "Test User")
-        _run_git(self.main_repo, "config", "user.email", "test@example.com")
-        _run_git(self.main_repo, "add", ".")
-        _run_git(self.main_repo, "commit", "-m", "chore: init test repo")
-
+        self.main_repo = self._init_git_repo(self.root / "main-repo")
         self.main_claude_md = (self.main_repo / "HARNESS" / "CLAUDE.md").resolve()
         _point_all_entries(self.fake_home, self.main_claude_md)
 
     def tearDown(self) -> None:
         self._tmpdir.cleanup()
 
-    def _run_check(self, target_dir: Path) -> subprocess.CompletedProcess[str]:
-        """以隔離 HOME 執行目標目錄內的 HARNESS/check_harness.py。"""
+    def _isolated_env(self) -> dict[str, str]:
+        """建立隔離本機 HOME / USERPROFILE 與 git 設定的環境變數。"""
         env = os.environ.copy()
         env["HOME"] = str(self.fake_home)
-        script_path = target_dir / "HARNESS" / "check_harness.py"
+        env["USERPROFILE"] = str(self.fake_home)
+        env["GIT_CONFIG_NOSYSTEM"] = "1"
+        env["XDG_CONFIG_HOME"] = str(self.fake_home / ".config")
+        env.pop("HOMEDRIVE", None)
+        env.pop("HOMEPATH", None)
+        return env
+
+    def _run_git(self, cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
+        """在隔離環境中於指定目錄執行 git 指令。"""
         return subprocess.run(
-            [sys.executable, str(script_path)],
-            cwd=str(target_dir),
-            env=env,
+            ["git", *args],
+            cwd=str(cwd),
+            env=self._isolated_env(),
+            check=True,
             capture_output=True,
             text=True,
             encoding="utf-8",
         )
 
-    def _create_worktree(self, branch_name: str = "feat/wt-test") -> Path:
+    def _init_git_repo(self, repo_dir: Path) -> Path:
+        """建立含 HARNESS fixture 的暫存 git repo 並完成初始 commit。"""
+        repo_dir.mkdir(parents=True, exist_ok=True)
+        _copy_harness_tree(repo_dir)
+        self._run_git(repo_dir, "init")
+        self._run_git(repo_dir, "config", "user.name", "Test User")
+        self._run_git(repo_dir, "config", "user.email", "test@example.com")
+        self._run_git(repo_dir, "add", ".")
+        self._run_git(repo_dir, "commit", "-m", "chore: init test repo")
+        return repo_dir.resolve()
+
+    def _run_check(self, target_dir: Path) -> subprocess.CompletedProcess[str]:
+        """以隔離 HOME 執行目標目錄內的 HARNESS/check_harness.py。"""
+        script_path = target_dir / "HARNESS" / "check_harness.py"
+        return subprocess.run(
+            [sys.executable, str(script_path)],
+            cwd=str(target_dir),
+            env=self._isolated_env(),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+
+    def _create_worktree(self, name: str = "wt-feature", branch_name: str = "feat/wt-test") -> Path:
         """從暫存主 repo 建立 git worktree 並回傳解析後的路徑。"""
-        wt_dir = self.root / "wt-feature"
-        _run_git(self.main_repo, "worktree", "add", str(wt_dir), "-b", branch_name)
+        wt_dir = self.root / name
+        self._run_git(self.main_repo, "worktree", "add", str(wt_dir), "-b", branch_name)
         return wt_dir.resolve()
+
+    def _entry_display_labels(self) -> dict[Path, str]:
+        """回傳 check_harness.py 輸出中各入口對應的顯示名稱。"""
+        return {
+            Path(".claude/CLAUDE.md"): "~/.claude/CLAUDE.md",
+            Path(".gemini/GEMINI.md"): "~/.gemini/GEMINI.md",
+            Path(".github/copilot-instructions.md"): str(
+                self.fake_home / ".github" / "copilot-instructions.md"
+            ),
+            Path(".copilot/copilot-instructions.md"): str(
+                self.fake_home / ".copilot" / "copilot-instructions.md"
+            ),
+        }
+
+    def _assert_all_entries_ok(self, stdout: str, expected_target: Path) -> None:
+        """確認 4 個入口各自皆輸出 [OK] 行且包含實際指向的目標路徑。"""
+        lines = stdout.splitlines()
+        for rel_path, label in self._entry_display_labels().items():
+            matched = [
+                line for line in lines
+                if line.startswith("[OK]") and label in line and str(expected_target) in line
+            ]
+            self.assertEqual(
+                len(matched),
+                1,
+                f"預期入口 {rel_path} ({label}) 應有 1 行包含 {expected_target} 的 [OK] 輸出，實際輸出：\n{stdout}",
+            )
+
+    def _assert_entry_problem(
+        self, stdout: str, broken_rel: Path, expected_ok_target: Path
+    ) -> None:
+        """確認受測入口回報 [問題]，且其餘 3 個正常入口各自維持 [OK]。"""
+        lines = stdout.splitlines()
+        labels = self._entry_display_labels()
+        broken_label = labels[broken_rel]
+
+        problem_lines = [
+            line for line in lines if line.startswith("[問題]") and broken_label in line
+        ]
+        self.assertEqual(
+            len(problem_lines),
+            1,
+            f"預期入口 {broken_rel} ({broken_label}) 應回報 [問題]，實際輸出：\n{stdout}",
+        )
+
+        for rel_path, label in labels.items():
+            if rel_path == broken_rel:
+                continue
+            ok_lines = [
+                line for line in lines
+                if line.startswith("[OK]") and label in line and str(expected_ok_target) in line
+            ]
+            self.assertEqual(
+                len(ok_lines),
+                1,
+                f"預期正常入口 {rel_path} ({label}) 應維持 [OK]，實際輸出：\n{stdout}",
+            )
 
     def test_main_repo_valid_symlinks_returns_ok(self) -> None:
         """在主 repo 執行時，所有入口 symlink 指向主 repo 應為 [OK] 且 exit code 0。"""
         result = self._run_check(self.main_repo)
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[OK]", result.stdout)
         self.assertNotIn("[問題]", result.stdout)
+        self._assert_all_entries_ok(result.stdout, self.main_claude_md)
 
     def test_worktree_symlinks_pointing_to_main_worktree_returns_ok(self) -> None:
         """在 git worktree 執行時，入口 symlink 指向主 worktree 應視為 [OK]、顯示指向路徑、不改動 symlink 且 exit code 0。"""
@@ -125,15 +199,69 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         result = self._run_check(wt_dir)
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[OK]", result.stdout)
         self.assertNotIn("[問題]", result.stdout)
-        self.assertIn(str(self.main_claude_md), result.stdout)
+        self._assert_all_entries_ok(result.stdout, self.main_claude_md)
 
         for rel in ENTRY_REL_PATHS:
             entry_path = self.fake_home / rel
             self.assertTrue(entry_path.is_symlink(), f"{rel} 應維持為 symlink")
             self.assertEqual(os.readlink(entry_path), before_targets[rel])
             self.assertEqual(entry_path.resolve(), self.main_claude_md)
+
+    def test_worktree_symlinks_pointing_to_other_worktree_returns_ok(self) -> None:
+        """在 git worktree 執行時，入口 symlink 指向同一 repo 另一有效 worktree 應視為 [OK] 且不改動 symlink。"""
+        wt_a = self._create_worktree("wt-a", "feat/wt-a")
+        wt_b = self._create_worktree("wt-b", "feat/wt-b")
+        wt_b_claude_md = (wt_b / "HARNESS" / "CLAUDE.md").resolve()
+        _point_all_entries(self.fake_home, wt_b_claude_md)
+        before_targets = {
+            rel: os.readlink(self.fake_home / rel) for rel in ENTRY_REL_PATHS
+        }
+
+        result = self._run_check(wt_a)
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("[問題]", result.stdout)
+        self._assert_all_entries_ok(result.stdout, wt_b_claude_md)
+
+        for rel in ENTRY_REL_PATHS:
+            entry_path = self.fake_home / rel
+            self.assertTrue(entry_path.is_symlink(), f"{rel} 應維持為 symlink")
+            self.assertEqual(os.readlink(entry_path), before_targets[rel])
+            self.assertEqual(entry_path.resolve(), wt_b_claude_md)
+
+    def test_worktree_symlink_to_other_git_repo_returns_problem(self) -> None:
+        """在 git worktree 執行時，入口 symlink 指向另一獨立 git repo 的 HARNESS/CLAUDE.md 應為 [問題] 且 exit code 1。"""
+        wt_dir = self._create_worktree()
+        other_repo = self._init_git_repo(self.root / "other-repo")
+        other_claude_md = (other_repo / "HARNESS" / "CLAUDE.md").resolve()
+
+        broken_rel = Path(".claude/CLAUDE.md")
+        claude_entry = self.fake_home / broken_rel
+        claude_entry.unlink()
+        claude_entry.symlink_to(other_claude_md)
+
+        result = self._run_check(wt_dir)
+
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
+
+    def test_broken_symlink_returns_problem(self) -> None:
+        """入口 symlink 指向已移除的 worktree（斷掉的 symlink）應為 [問題] 且 exit code 1。"""
+        wt_removed = self._create_worktree("wt-removed", "feat/wt-removed")
+        removed_claude_md = wt_removed / "HARNESS" / "CLAUDE.md"
+
+        broken_rel = Path(".claude/CLAUDE.md")
+        claude_entry = self.fake_home / broken_rel
+        claude_entry.unlink()
+        claude_entry.symlink_to(removed_claude_md)
+
+        self._run_git(self.main_repo, "worktree", "remove", "--force", str(wt_removed))
+
+        result = self._run_check(self.main_repo)
+
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
 
     def test_worktree_unrelated_symlink_returns_problem(self) -> None:
         """在 git worktree 執行時，入口 symlink 指向無關檔案應維持 [問題] 與 exit code 1。"""
@@ -142,49 +270,54 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         unrelated_file.parent.mkdir(parents=True, exist_ok=True)
         unrelated_file.write_text("# unrelated\n", encoding="utf-8")
 
-        claude_entry = self.fake_home / ".claude" / "CLAUDE.md"
+        broken_rel = Path(".claude/CLAUDE.md")
+        claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.symlink_to(unrelated_file)
 
         result = self._run_check(wt_dir)
 
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("[問題]", result.stdout)
+        self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
 
     def test_main_repo_missing_symlink_returns_problem(self) -> None:
         """入口檔案不存在時，應維持 [問題] 與 exit code 1。"""
-        gemini_entry = self.fake_home / ".gemini" / "GEMINI.md"
-        gemini_entry.unlink()
+        broken_rel = Path(".gemini/GEMINI.md")
+        (self.fake_home / broken_rel).unlink()
 
         result = self._run_check(self.main_repo)
 
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("[問題]", result.stdout)
+        self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
 
     def test_main_repo_unrelated_symlink_returns_problem(self) -> None:
         """入口 symlink 指向無關檔案時，應維持 [問題] 與 exit code 1。"""
         unrelated_file = self.root / "other.md"
         unrelated_file.write_text("# other\n", encoding="utf-8")
 
-        claude_entry = self.fake_home / ".claude" / "CLAUDE.md"
+        broken_rel = Path(".claude/CLAUDE.md")
+        claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.symlink_to(unrelated_file)
 
         result = self._run_check(self.main_repo)
 
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("[問題]", result.stdout)
+        self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
 
     def test_main_repo_regular_file_override_returns_problem(self) -> None:
-        """入口被覆蓋為普通檔案時，應維持 [問題] 與 exit code 1。"""
-        claude_entry = self.fake_home / ".claude" / "CLAUDE.md"
+        """入口被覆蓋為普通檔案時，應維持 [問題]、顯示差異與修復提示且 exit code 1。"""
+        broken_rel = Path(".claude/CLAUDE.md")
+        claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.write_text("# overridden by installer\n", encoding="utf-8")
 
         result = self._run_check(self.main_repo)
 
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("[問題]", result.stdout)
+        self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
+        self.assertIn("安裝器寫入的內容", result.stdout)
+        self.assertIn("修復步驟", result.stdout)
 
     def test_non_git_dir_valid_symlinks_returns_ok(self) -> None:
         """非 git 環境下入口 symlink 指向該目錄 HARNESS/CLAUDE.md 應維持 [OK] 與 exit code 0。"""
@@ -197,8 +330,28 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         result = self._run_check(non_git_dir)
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[OK]", result.stdout)
         self.assertNotIn("[問題]", result.stdout)
+        self._assert_all_entries_ok(result.stdout, non_git_claude)
+
+    def test_non_git_dir_unrelated_symlink_returns_problem(self) -> None:
+        """非 git 環境下入口 symlink 指向無關檔案應維持 [問題] 與 exit code 1。"""
+        non_git_dir = self.root / "non-git-problem"
+        non_git_dir.mkdir(parents=True, exist_ok=True)
+        _copy_harness_tree(non_git_dir)
+        non_git_claude = (non_git_dir / "HARNESS" / "CLAUDE.md").resolve()
+        _point_all_entries(self.fake_home, non_git_claude)
+
+        unrelated_file = self.root / "non-git-unrelated.md"
+        unrelated_file.write_text("# unrelated\n", encoding="utf-8")
+        broken_rel = Path(".claude/CLAUDE.md")
+        claude_entry = self.fake_home / broken_rel
+        claude_entry.unlink()
+        claude_entry.symlink_to(unrelated_file)
+
+        result = self._run_check(non_git_dir)
+
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self._assert_entry_problem(result.stdout, broken_rel, non_git_claude)
 
 
 if __name__ == "__main__":
