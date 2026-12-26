@@ -3,7 +3,7 @@
 ## RTK
 - skill name：無
 - CLI name：`rtk`
-- Bash 指令已由 `rtk hook claude` 自動處理；平常不用手動背規則。
+- 僅在已安裝 `rtk` 的環境由 `rtk hook claude` 自動處理；未安裝時照常執行原指令。
 - 需要省 token 時才加 `rtk`，要看完整輸出時改用原始指令。
 - 串接指令每段各自加前綴：`rtk git add . && rtk git commit -m "msg"`。
 
@@ -68,9 +68,7 @@
 檢查項目：CLI `codegraph`；MCP `codegraph_explore`。
 - skill name：無
 - CLI name：`codegraph`
-- 這裡只保留入口；細節見 `rules/code-search.md`。
-- 未裝 CLI 時再提示 `npm install -g @colbymchenry/codegraph`。
-- fallback 為系統內建 `codegraph_explore` MCP。
+- 這裡只保留入口；安裝、用法與 fallback 見 `rules/code-search.md`。
 
 ## OneDrive
 檢查項目：skill `onedrive`；CLI 無。
@@ -83,17 +81,17 @@
 
 ## 中文寫作 skills
 檢查項目：skill `stop-slop-zh-tw`；CLI 無。
-- skill name：`stop-slop-zh-tw` / `write-yaochangyu-style`
+- skill name：`stop-slop-zh-tw` / `yao-style-writer`
 - CLI name：無
-- 長文時再考慮 `stop-slop-zh-tw` 與 `write-yaochangyu-style`。
-- `stop-slop-zh-tw` 有公開 repo；`write-yaochangyu-style` 只檢查本機是否存在。
+- 長文時再考慮 `stop-slop-zh-tw` 與 `yao-style-writer`。
+- `stop-slop-zh-tw` 有公開 repo；`yao-style-writer` 只檢查本機是否存在。
 - skill 安裝：`npx skills add https://github.com/kevintsengtw/stop-slop-zh-tw -s stop-slop-zh-tw [-g] -y -a '*'`
 - 安裝前先詢問使用者要裝全域還是專案，依回答決定帶不帶 `-g`。
 - fallback 為略過去 AI 腔處理。
 
 ## orca-cli 派工非原生 CLI worker（copilot / antigravity）
 - skill name：`orca-cli`
-- CLI name：`orca`
+- CLI name：`orca-ide`
 - 派工 copilot、antigravity 等 Orca 非完整原生支援的 agent 時的完整流程、
   已知限制與踩雷紀錄，見獨立檔案 `rules/orca-cli-workers.md`。
 

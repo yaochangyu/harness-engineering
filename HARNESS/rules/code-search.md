@@ -20,12 +20,12 @@
 
 ## codegraph
 
-檢查項目：CLI `codegraph`；MCP server（單一工具 `codegraph_explore`，此環境已啟用）；無 skill（沒有 npx skills 套件，靠 CLI + MCP）。
+檢查項目：CLI `codegraph`；MCP server（單一工具 `codegraph_explore`，依環境是否安裝啟用）；無 skill（沒有 npx skills 套件，靠 CLI + MCP）。
 
 - **使用前判斷是否已安裝**：套用 `tools-install-check.md` 通用慣例，但只檢查 CLI（無 skill 可查）；
   `command -v codegraph` 判斷 CLI 是否存在；MCP 工具是否可用，看該 session 有沒有列出
   `mcp__codegraph__codegraph_explore`。
-  fallback：CLI／MCP 都不可用，或該路徑沒有 `.codegraph/` 索引時，才退回 grep／Read。
+  fallback：本機未裝 `codegraph`（CLI／MCP 皆不可用）或該路徑沒有 `.codegraph/` 索引時，直接改用 `codebase-memory-mcp` 或 `graphify`；三者皆不可用才退回 grep／Read。
 - 官方 repo／文件：https://github.com/colbymchenry/codegraph （https://colbymchenry.github.io/codegraph/）
 - 核心用法：`codegraph_explore`（MCP）一次回傳相關 symbol 的完整原始碼（含行號）＋呼叫路徑＋影響範圍摘要，
   取代「grep 找 symbol → Read 逐一開檔」的迴圈；可傳 `projectPath` 查詢當前 session root 以外、

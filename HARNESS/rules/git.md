@@ -101,6 +101,8 @@ code-review-graph install --platform claude-code   # 產出 Claude Code 用的 7
 
 ## git worktree 衝突解決
 
+工單流程的 worktree 改照 `orca-cli-workers.md`「收尾」，不用 rebase。其他情況：
+
 1. 開啟 `git rerere`。
-2. 在其中一個 worktree 執行 `git rebase develop` 並手動解衝突。
-3. 在其他 worktree 執行 `git rebase develop`，git 會自動套用剛才的解法。
+2. 在其中一個 worktree 執行 `git rebase <主分支>` 並手動解衝突。
+3. 在其他 worktree 執行 `git rebase <主分支>`，git 會自動套用剛才的解法。

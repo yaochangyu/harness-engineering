@@ -2,6 +2,7 @@
 
 適用對象：主對話的模型（不論是 Haiku、Sonnet 還是 Opus）。
 目的：主對話 context 是最稀缺的資源，粗活外包、只留結論，品質靠合約而不是靠聰明。
+優先序：走工單流程時，實作、審查驗收與失敗處理以 `rules/workflow-v2.md` 為準，不套用本檔第 1 節「實作一個獨立功能」、第 5 節「兩輪後停下」與第 6 節的派工要求。
 
 ## 1. 指揮官不下場
 
@@ -26,13 +27,12 @@
 
 例外：任務只碰 1–2 個已知路徑的檔案時，派工的開銷比省下的 context 貴，直接做。
 
-## 2. 本環境實際可用的型號與參數（2026-07-03 查證）
+## 2. 本環境實際可用的型號與參數
 
-- Agent tool 的 `model` 參數可選：`haiku`、`sonnet`、`opus`（`fable` 只在特殊 session 存在，**不要指定**）。
+- Agent tool 的 `model` 參數可選：`haiku`、`sonnet`、`opus`。
 - 省略 `model` 時，繼承 agent 定義或主對話的模型。
-- **effort 無法在派工時指定**：reasoning effort 只能寫在 agent 定義檔
-  （`~/.claude/agents/*.md` frontmatter）。若某類工作固定需要高 effort，
-  提議使用者新增一個 agent 定義檔，不要假裝有 per-call effort 參數。
+- **effort 依實際工具支援指定**：若目前工具的派工參數支援 `effort` 就直接帶入；
+  不支援時寫在 agent 定義檔（`~/.claude/agents/*.md` frontmatter），不要假裝有不存在的參數。
 - `subagent_type: "fork"` 會繼承主對話完整 context——只用在「需要目前對話全部脈絡」的任務；
   一般派工用 fresh agent，比較便宜也比較不會被既有偏見帶偏。
 

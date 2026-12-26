@@ -39,7 +39,8 @@
 4. **升級濫用**：什麼都丟 opus，成本爆炸；或相反，捨不得升級，在 haiku 上重試到死。
    預防：judgment-rubrics.md 第 1 節的判準是硬規則——命中就升、沒命中就不升，兩輪封頂。
 5. **檔案搬家造成路由斷鏈**：`/home/yao/projects/harness-engineering/HARNESS/` 被移動或改名後，所有路由失效。
-   預防：搬家時同步更新 `~/.claude/CLAUDE.md` 開頭的 HARNESS 定義那一行即可（全部路由都經由它）。
+   預防：搬家後在新位置重跑 `uv run HARNESS/install.py`，重建入口 symlink（路由由 symlink 解析）；
+   再更新 maintenance-protocol.md 內寫死的絕對路徑。
 
 ## 誠實條款：制度補不了的事（原文照抄自 judgment-rubrics.md，遇到就照做）
 拆解、驗證、多樣本評審補得了執行品質；**模糊需求、品味判斷、全新領域**補不了。

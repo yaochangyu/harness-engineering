@@ -26,18 +26,17 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 
 `install.py` 會自動做這些事（冪等，重跑安全）：
 1. 運行 AI CLI 工具選擇器。
-2. 偵測 repo 實際位置並改寫 CLAUDE.md 的 HARNESS 路徑（位置變了才改）。
-3. 備份既有的 `~/.claude/CLAUDE.md`（若有）。
-4. 建立 symlink。
-5. `~/.claude/env.md` 不存在時從 `env.example.md` 複製一份。
-6. 跑一次健康檢查。
+2. 備份既有的 `~/.claude/CLAUDE.md`（若有）。
+3. 建立 symlink，指向 repo 目前的位置。
+4. `~/.claude/env.md` 不存在時從 `env.example.md` 複製一份。
+5. 跑一次健康檢查。
 
 **公開 repo 紅線**：內網位址、公司專案、憑證相關資訊一律只寫 `~/.claude/env.md`（不進版控），
 制度檔內用 `<GITLAB_HOST>`、`<TICKET_CLI>`、`<WIKI_ROOT>` 這類佔位符。
 
 手動等效步驟（symlink 不可用的環境才需要）：
-1. 改 `CLAUDE.md` 開頭那行 HARNESS 路徑定義為實際位置。
-2. `ln -sf {實際位置}/CLAUDE.md ~/.claude/CLAUDE.md`（或退而求其次 cp，但要記住 repo 是正本）。
+1. `ln -sf {實際位置}/CLAUDE.md ~/.claude/CLAUDE.md`。
+2. 只能用 cp 時，把副本裡的 `HARNESS_DIR=...` 改成實際路徑（repo 仍是正本）。
 3. 驗證：`uv run HARNESS/check_harness.py` 全綠即完成。
 
 ## 檔案清單
@@ -53,6 +52,7 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 | letter-to-future-sessions.md | 環境三要事、制度退化模式與預防、交接狀態 | 新 session 第一次接手時 |
 | rules/git.md | commit/MR/憑證安全/worktree/發 MR-PR 前用 code-review-graph 產出變更影響報告 | 做 git 操作時 |
 | rules/workflow-v2.md | 目前的工作流程：分流判斷、對齊、工單（worktree／Orca tab）、決策、計畫書 | 新功能、bug、需求對齊、工單或多步驟工作時 |
+| rules/orca-cli-workers.md | Orca 操作：開 worktree／tab、指令樣板、派審查子代理、等待回報、收尾 | 用 Orca 開 tab 或派工 CLI worker 時 |
 | rules/workflow.md | plan.md/.issues/tree.md 流程＋觸發條件 | 已由 workflow-v2.md 取代，路由表不再指向 |
 | rules/mattpocock-workflow.md | 高階軟體工程實作工作流（Grilling/Spec/TDD/CodeReview/plan.md） | 已由 workflow-v2.md 取代，路由表不再指向 |
 | rules/dotnet.md | .NET/Cucumber 開發原則 | .NET 專案 |
@@ -61,7 +61,8 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 | rules/google-workspace.md | Google Workspace 操作與常用 skill | 需要 Gmail / Drive / Calendar / Slides / Sheets / Docs 時 |
 | rules/notebooklm.md | Gemini Notebook / NotebookLM 選用原則 | 需要 NotebookLM 相關操作時 |
 | rules/hackmd.md | HackMD 筆記管理（安裝、認證、常用指令） | 需要 HackMD 筆記操作時 |
-| rules/code-search.md | 程式碼分析／搜尋工具依範圍選擇：單一專案用 codegraph，跨專案／多 Repo 用 codebase-memory-mcp＋graphify，避免直接用 grep 的判斷準則 | 分析、搜尋既有程式碼時 |
+| rules/code-search.md | 程式碼分析／搜尋工具依範圍選擇：單一專案三種工具皆可並用，跨專案／多 Repo 用 codebase-memory-mcp＋graphify，避免直接用 grep 的判斷準則 | 分析、搜尋既有程式碼時 |
+| rules/codegraph.md | CodeGraph 用法，以及安裝／升級弄斷入口 symlink 的修復步驟 | repo 有 `.codegraph/` 索引時 |
 | rules/web-automation.md | 網頁自動化探索三工具（agent-browser/webwright/playwright）選擇、安裝、實踐驗證 | 需要自動化探索或操作網頁時 |
 | rules/tools-install-check.md | 工具安裝前判斷通用慣例（4 步驟：查 skill/查 CLI/引導安裝/fallback），供 rules/tools.md 各章節引用 | rules/tools.md 內任何工具的「使用前判斷是否已安裝」步驟 |
 | rules/preprocess.md | 文件 / PDF / Office / 圖片分析前處理（pdf-inspector / markitdown） | 任何文件型輸入進 AI 分析前 |
@@ -70,12 +71,12 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 | skills-manifest.txt | 全域通用工具類 skills 安裝清單（`repo,skill`，一行一條） | install-skills.py 讀取通用工具清單 |
 | skills-manifest-workflow.txt | 全域開發工作流程類 skills 安裝清單（`repo,skill`，一行一條） | install-skills.py 讀取工作流清單 |
 | install-skills.py | 讀取通用與工作流清單，供使用者選取後跑 `npx skills add ... -g -y -a '*'` 逐條安裝到全域 | install.py 自動執行 |
-| install.py | 安裝：運行 Python 選擇器、偵測位置、改路由路徑、建立與關聯 AI Agent symlink (CLAUDE/GEMINI/COPILOT)、建 env.md、詢問並安裝全域 skills、跑檢查 | clone/搬移後跑一次 |
+| install.py | 安裝：運行 Python 選擇器、建立與關聯 AI Agent symlink (CLAUDE/GEMINI/COPILOT)、建 env.md、詢問並安裝全域 skills、跑檢查 | clone/搬移後跑一次 |
 | check_harness.py | 健康檢查：symlink、汙染、新增自動載入檔、缺檔 | 安裝任何 Claude 相關工具後跑一次 |
 | uninstall.py | 解除安裝：移除 symlink、還原備份 | 不需要 harness 時執行 |
 | backup/ | 舊版 CLAUDE.md 等備份，**不可刪**；已從版控排除（.gitignore） | 需要還原時 |
 
 ## 搬移與還原
 
-- 搬移本目錄時：只需更新 `~/.claude/CLAUDE.md`、`~/.gemini/GEMINI.md` 或 `~/.copilot/copilot-instructions.md` 等開合的 HARNESS 路徑定義。
+- 搬移本目錄時：在新位置重跑 `uv run HARNESS/install.py` 重建各 Agent 的 symlink，再更新 `maintenance-protocol.md` 內寫死的絕對路徑。
 - 還原舊制度：`ln -sf /mnt/d/lab/github-copilot/.github/copilot-instructions.md ~/.claude/CLAUDE.md`，其餘 Agent 亦同理。

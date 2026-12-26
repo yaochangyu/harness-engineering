@@ -143,12 +143,14 @@ HARNESS/
 ├── rules/
 │   ├── git.md                   # commit / MR / 憑證安全 / worktree / 發 MR-PR 前用 code-review-graph 產出變更影響報告
 │   ├── workflow-v2.md           # 目前的工作流程：分流、對齊、工單、計畫書
+│   ├── orca-cli-workers.md      # Orca 操作：開 tab、指令樣板、等待回報、收尾
 │   ├── workflow.md              # 舊版 plan.md 流程（已由 v2 取代）
 │   ├── mattpocock-workflow.md   # 舊版高階工作流條文（已由 v2 取代）
 │   ├── dotnet.md                # .NET / Cucumber 開發原則
 │   ├── python.md                # Python 開發原則（uv）
 │   ├── tools.md                 # rtk / ctx7 / ticket CLI / Workspace / 寫作 skills
-│   ├── code-search.md           # 程式碼分析／搜尋工具：依範圍選擇，單一專案用 codegraph、跨專案用 codebase-memory-mcp＋graphify（避免 grep）
+│   ├── code-search.md           # 程式碼分析／搜尋工具：依範圍選擇，單一專案三種工具皆可並用、跨專案用 codebase-memory-mcp＋graphify（避免 grep）
+│   ├── codegraph.md             # CodeGraph 用法與 symlink 修復
 │   └── omc.md                   # oh-my-claudecode (OMC) 多代理協作層
 └── backup/                      # 舊版備份，僅存在本機（.gitignore 排除）
 ```

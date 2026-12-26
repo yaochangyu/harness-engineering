@@ -1,5 +1,7 @@
 # 高階軟體工程實作工作流（Matt Pocock Skills × Harness 本地規範）
 
+> **已停用**：由 [workflow-v2.md](workflow-v2.md) 取代，僅供查閱，不要照本檔執行。
+
 > [!NOTE]
 > 本檔案為 HARNESS 制度庫的獨立擴充子檔案。用於提供一套包含「需求磨礪 (Grilling)」、「領域建模 (Domain Modeling)」、「規格拆解 (Spec & Tickets)」、「測試驅動開發 (TDD)」與「雙軸審查 (Code Review)」的端到端進階工作流程。
 > 原有 `HARNESS/rules/workflow.md` 保持不變。

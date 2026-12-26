@@ -15,7 +15,7 @@
 - git commit message 不可包含 Co-authored-by。
 
 ### 查程式碼
-- 查詢/理解程式碼時，優先用 codegraph/codebase-memory-mcp/graphify 取代 grep/Read（見 rules/code-search.md、rules/codegraph.md）。
+- 查詢/理解程式碼時，優先用 codegraph/codebase-memory-mcp/graphify 取代 grep/Read；未裝 codegraph 時直接用另外兩者（見 rules/code-search.md、rules/codegraph.md）。
 
 ## 路由表（遇到左欄情境，先讀右欄檔案再動手；不要一次全讀）
 
@@ -54,5 +54,5 @@
 - **個人環境配置**（內網位址、ticket 工具、專案對應表、知識庫路徑、本機注意事項）：
   讀 `~/.claude/env.md`；不存在就從 `env.example.md` 複製一份再填。
   內網/公司/個人資訊**只能**寫在 `~/.claude/env.md`，不可寫進 HARNESS 制度檔（repo 是公開的）。
-- shell 指令加 `rtk` 前綴省 token（hook 已自動處理，細節見 rules/tools.md）
+- shell 指令加 `rtk` 前綴省 token（僅在已安裝 rtk 的環境由 hook 自動處理，細節見 rules/tools.md）
 - 使用者輸入 `/graphify` → 先呼叫 Skill tool（skill: "graphify"）

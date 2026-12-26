@@ -39,13 +39,8 @@ agent-browser install
 ### webwright（Python）
 檢查項目：skill `webwright`；CLI 無（只走 Python 套件 / skill）。
 ```bash
-# 用 uv（推薦，專案已配置）
+uv venv   # 還沒有虛擬環境時
 uv pip install webwright playwright
-
-# 或用系統 pip（需虛擬環境）
-python3 -m venv .venv
-source .venv/bin/activate
-pip install webwright playwright
 ```
 **特點**: Python 框架，微軟出品；LLM 驅動的瀏覽器 agent，以程式碼為中心；支援長地平線 web 任務。
 **適用**: 複雜的多步驟 web 自動化、AI 代理開發、需要程式邏輯的網頁任務。
@@ -63,9 +58,6 @@ npx playwright install chromium
 
 # Python（用 uv）
 uv pip install playwright
-
-# 或系統 pip
-pip install playwright
 ```
 **特點**: 跨平臺、多語言支援（Node.js / Python / .NET）；最廣泛使用的瀏覽器自動化工具。
 **適用**: 通用網頁測試、快速原型開發、效能分析。
@@ -82,7 +74,7 @@ Google、Akamai、Cloudflare 等具備反爬機制的網站會針對自動化特
    - 指定特定且真實的 `user_agent`（例如常見桌面版 Chrome User-Agent）。
    - 設定對應的 `locale`（如 `zh-TW`）與語言環境，避免回傳空值或預設英文指紋。
 3. **引入成熟 stealth 工具庫（進階防護）**：
-   - 建議使用 `playwright-stealth` 套件（`pip install playwright-stealth` 或 `uv add playwright-stealth`），在 page 初始化時套用（如 `from playwright_stealth import stealth_sync; stealth_sync(page)`），自動修補 WebGL、硬體核心數、外掛清單（plugins）與各項指紋。
+   - 建議使用 `playwright-stealth` 套件（`uv pip install playwright-stealth` 或 `uv add playwright-stealth`），在 page 初始化時套用（如 `from playwright_stealth import stealth_sync; stealth_sync(page)`），自動修補 WebGL、硬體核心數、外掛清單（plugins）與各項指紋。
 4. **瀏覽器核心選型**：
    - 優先選用無頭 Chromium，避免使用已被反爬特徵標記的預設 Firefox。
    - **例外（Akamai 等 TLS/H2 指紋防護網站）**：若 Chromium 連線遭遇 `ERR_HTTP2_PROTOCOL_ERROR`，改用 Playwright 原生 Firefox（`playwright.firefox.launch(headless=True)`）規避 TLS 指紋辨識。
@@ -161,4 +153,4 @@ with sync_playwright() as p:
 ### 共同發現
 - 三個工具都遇到 Cloudflare 驗證頁面（104.com.tw 的反爬蟲機制）
 - 並行執行無衝突，各工具結果已分別存放驗證
-- 建議：若要突破 Cloudflare，需實現 JavaScript challenge 或使用 API 密鑰
+- 建議：網站有官方 API 就改用 API；否則照上方 SOP，請使用者手動完成驗證
