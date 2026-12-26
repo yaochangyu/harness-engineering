@@ -122,9 +122,9 @@ def main():
                 print(f"  └─ 檢視內容後決定：留著（真的每次都需要）或搬到 {harness}/rules/ 改為按需讀取")
 
     required_files = [
-        "CLAUDE.md", "README.md", "model-dispatch.md", "judgment-rubrics.md",
+        "CLAUDE.md", "README.md", "judgment-rubrics.md",
         "delegation-templates.md", "maintenance-protocol.md", "letter-to-future-sessions.md",
-        "diagnosis.md", "rules/git.md", "rules/workflow-v2.md", "rules/dotnet.md", "rules/tools.md"
+        "diagnosis.md", "rules/git.md", "rules/workflow-v2.md", "rules/model-routing.md", "rules/dotnet.md", "rules/tools.md"
     ]
     missing = []
     for f in required_files:

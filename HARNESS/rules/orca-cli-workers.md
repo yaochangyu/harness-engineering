@@ -1,6 +1,6 @@
 # Orca 派工 CLI worker（agy / claude / copilot）
 
-一個 worktree 帶一個對話，用 `agent send` 送後續指令、以回報檔取結果。流程、角色與模型見 [workflow-v2.md](workflow-v2.md)；專案另有操作手冊時，專案的值與腳本以手冊為準。
+一個 worktree 帶一個對話，用 `agent send` 送後續指令、以回報檔取結果。流程與角色見 [workflow-v2.md](workflow-v2.md)，模型與切換見 [model-routing.md](model-routing.md)；專案另有操作手冊時，專案的值與腳本以手冊為準。
 
 ## 開 worktree 與對話
 
@@ -8,7 +8,7 @@
 
 ```bash
 # 開 worktree 並啟動對話；取 result.worktree.path 與 result.launch.outcome.sessionId
-orca-ide worktree create --repo name:<repo> --name <單號>-<slug> --issue <單號> --base-branch <主分支> --no-parent --agent claude --model <型號> --prompt '<第一段指令>' --json </dev/null
+orca-ide worktree create --repo name:<repo> --name <單號>-<slug> --issue <單號> --base-branch <主分支> --no-parent <啟動參數> --prompt '<第一段指令>' --json </dev/null
 # 送下一段指令；取 result.receipt.requestId
 orca-ide agent send orca_session_id:<sessionId> '<指令>' --json </dev/null
 # 查狀態、讀對話內容
@@ -16,9 +16,10 @@ orca-ide agent show orca_session_id:<sessionId> --json </dev/null
 orca-ide agent read orca_session_id:<sessionId> --json </dev/null
 ```
 
-- `<型號>` 依 [workflow-v2.md](workflow-v2.md)「模型」填入。`prompt.outcome` 為 `journaled` 或 `handed-to-terminal` 才算指令已送達。
+- `<啟動參數>` 從 [model-routing.md](model-routing.md) 的「工單流程的模型表」整段貼上；terminal 模式的後續指令與讀取方式也見該檔。`prompt.outcome` 為 `journaled` 或 `handed-to-terminal` 才算指令已送達。
 - `orca-ide` 指令結尾一律加 `</dev/null`，否則在 WSL 會掛住；從 Python 呼叫時設 `stdin=subprocess.DEVNULL`。
-- 指令用單引號包住。`/implement-spec`、`/to-spec`、`/to-tickets` 只能放在訊息最前面，寫在句中不會載入，agent 也不能自行載入，所以各自送一則。
+- 指令用單引號包住。`/grill-with-docs`、`/to-spec`、`/to-tickets`、`/implement-spec` 只能放在訊息最前面，寫在句中不會載入，agent 也不能自行載入，所以各自送一則。
+- 一則訊息只有第一個 slash command 會載入，`/implement-spec /ponytail` 的第二個只會當成文字；要在同一則一起送時，第二個寫成「先用 Skill 工具載入 ponytail」。子代理不會繼承已載入的 skill，要另外交代。
 - 每個 Bash 呼叫的變數不會保留，每次都要重新設定。
 - 不用 `worker-start` 或 `terminal create --command` 啟動 CLI，在 WSL 容易卡在 `agent_readiness: timeout`。
 
@@ -31,8 +32,8 @@ orca-ide agent read orca_session_id:<sessionId> --json </dev/null
 | 段落 | 回報檔 | 指令 |
 |---|---|---|
 | 步驟 1、2 | `test.md` | `先讀 CLAUDE.md 與 <工單>，為 #<單號> 撰寫測試案例：<測試寫法>。不寫產品程式。實跑確認每個新案例都因功能未實作而紅燈，不是編譯、環境或步驟錯誤；斷言「不顯示」前先等畫面載入完成，避免假綠。<隔離環境>。接著派審查子代理：<步驟 2 審查>。依裁定修正測試並重新確認紅燈。` |
-| 步驟 3、4 | `dev.md` | `/implement-spec 只做 #<單號>，不做其他單。以目前分支為整合分支，不另開整合分支、不開 PR；子代理的 worktree 完成後併回本分支並清除。略過內建的 code-review。撰寫程式碼必須使用 /ponytail。先讀 CLAUDE.md、<工單>、.scratch/test.md 與 .scratch/review-test.md。只跑本單相關的測試，回報寫明跑了哪些。<隔離環境>；子代理共用這一套，不可同時起兩套。完成後派審查子代理：<步驟 4 審查>。修正其中的明確缺陷，涉及決策的列入回報。` |
-| 補修 | `fix1.md`、`fix2.md`… | `讀 .scratch/<來源回報檔>，修正其中的 <項目>，使用 /ponytail，只跑本單相關的測試，回報寫明跑了哪些。<隔離環境>。` |
+| 步驟 3、4 | `dev.md` | `/implement-spec 先用 Skill 工具載入 ponytail，並要求每個實作子代理也先載入。只做 #<單號>，不做其他單。以目前分支為整合分支，不另開整合分支、不開 PR；子代理的 worktree 完成後併回本分支並清除。略過內建的 code-review。先讀 CLAUDE.md、<工單>、.scratch/test.md 與 .scratch/review-test.md。只跑本單相關的測試，回報寫明跑了哪些。<隔離環境>；子代理共用這一套，不可同時起兩套。完成後派審查子代理：<步驟 4 審查>。修正其中的明確缺陷，涉及決策的列入回報。` |
+| 補修 | `fix1.md`、`fix2.md`… | `/ponytail 讀 .scratch/<來源回報檔>，修正其中的 <項目>，只跑本單相關的測試，回報寫明跑了哪些。<隔離環境>。` |
 | 併回前 | `merge.md` | `最新的 <主分支> 已併入本分支，跑完整測試（<完整測試>），不改程式，逐一列出各組測試的結果。<隔離環境>。` |
 
 ## 派審查與仲裁子代理
@@ -45,7 +46,7 @@ orca-ide agent read orca_session_id:<sessionId> --json </dev/null
 | 步驟 4 審查 | `review-code.md` | `使用 Skill 工具執行 code-review skill（Matt Pocock 的雙軸審查），固定點為 <主分支>，規格為 <工單> 與其連結的規格文件。只審查，不改程式。把發現分成「明確缺陷」與「涉及決策」。` |
 | 仲裁 | `arbitrate1.md`… | `先讀 CLAUDE.md 與 <相關檔案>，針對 <問題> 裁定作法並說明理由，不改檔案。` |
 
-型號依 [workflow-v2.md](workflow-v2.md)「模型」的審查欄。Claude 派子代理時指定 `model`；Antigravity、Copilot 不能替子代理指定型號時，由主對話用「換工具」的 `agent launch` 在同一個 worktree 以審查型號另開對話來審。
+型號用審查欄，指定方式見 [model-routing.md](model-routing.md)「審查子代理的型號」。
 
 ## 等待與檢查回報
 
@@ -56,22 +57,6 @@ timeout 3600 bash -c 'until [ -s "$1" ]; do sleep 15; done' _ <worktree>/.scratc
 - 以背景執行。送指令前先刪除同名舊檔；回報檔出現才算完成。
 - 逾時（結束碼 124）就用 `agent show`、`agent read` 判斷是執行中、等待回答還是額度用完（terminal 模式改用 `terminal read --screen`）；不要用 `quota` 之類的關鍵字比對，程式碼裡也會出現。
 - 對照 `git log <主分支>..HEAD` 與測試輸出；沒寫實際指令與結果就退回補跑；併回前的回報缺少任何一組測試結果也退回。
-
-## 換工具
-
-在同一個 worktree 開新對話接手，用 terminal 模式，額度或權限的錯誤才看得到（chat 模式只會沒有回應）：
-
-```bash
-orca-ide agent launch --agent antigravity --model gemini-4-hydrogen --effort medium --surface terminal --worktree path:<worktree> --prompt '<指令>' --json </dev/null
-orca-ide agent launch --agent copilot --model claude-sonnet-5.5 --surface terminal --worktree path:<worktree> --prompt '<指令>' --json </dev/null
-```
-
-- Antigravity 的型號要拆開寫：`gemini-4-hydrogen-medium` 是 `--model gemini-4-hydrogen --effort medium`，`gemini-4-neon-medium` 比照。
-- 啟動後用 `terminal read --terminal <handle> --screen` 確認已開始執行；停在「信任此資料夾」時先選信任。
-- terminal 模式不能用 `agent send`，後續指令改用 `terminal send --terminal <handle> --text '<指令>' --enter`。
-- `agy usage` 查 Antigravity 額度。
-- Copilot 出現 `Access denied by policy settings` 時，用 `gh api copilot_internal/user --jq '{access_type_sku,cli_enabled}'` 查訂閱；`cli_enabled` 為 `false` 就跳過並告知使用者。
-- 做到一半才換時，指令加上「前一個 agent 因額度中斷，先看 git status、git diff 與 git log <主分支>..HEAD，接續未完成的部分，不要重做」。
 
 ## 收尾
 專案有收尾腳本時整段執行；沒有才依序做以下步驟。任何一步失敗就停下查原因，不用 `--force` 或 `branch -D`：

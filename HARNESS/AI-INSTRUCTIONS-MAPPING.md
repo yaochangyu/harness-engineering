@@ -40,7 +40,6 @@
 │   ├── CLAUDE.md                          # ← Claude 主指令檔（symlink 目標）
 │   ├── AI-INSTRUCTIONS-MAPPING.md         # 本檔：AI 代理指令檔位置對應表
 │   ├── diagnosis.md                       # 問題診斷
-│   ├── model-dispatch.md                  # 派工紀律
 │   ├── judgment-rubrics.md                # 判準表
 │   ├── delegation-templates.md            # 派工範本
 │   ├── maintenance-protocol.md            # 維護協議

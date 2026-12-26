@@ -7,7 +7,7 @@
 ## 三件使用者沒問、但對這個環境最重要的事
 
 ### 1. 這個環境最大的敵人是 context 肥大，而不是模型不夠聰明
-做法：粗活外包（model-dispatch.md）、結論才進主對話、長產物落檔傳路徑。
+做法：粗活外包（delegation-templates.md）、結論才進主對話、長產物落檔傳路徑。
 
 理由：使用者的 harness 常駐大量 MCP（github、gmail、calendar、drive、chrome-devtools），
 歷史上規則檔還會重複載入。你的每一分聰明都是從 context 預算裡付錢的。
@@ -33,7 +33,7 @@
    預防：maintenance-protocol.md 規定 CLAUDE.md 超過 60 行即為警訊；新規則一律進子檔。
 2. **路由檔沒人讀**：規則存在但 session 不去讀，等於沒有制度。
    預防：CLAUDE.md 的路由表用「情境→檔案」寫法，命中情境就是讀檔的指令，不是建議。
-   如果你發現自己在派工卻沒讀過 model-dispatch.md，這就是退化正在發生。
+   如果你發現自己在派工卻沒讀過 delegation-templates.md，這就是退化正在發生。
 3. **驗收形式化**：agent 學會回「逐條通過」但沒真的跑指令。
    預防：驗收條件必須要求「輸出原文節錄」當證據；回報裡沒有原文證據＝未驗證。
 4. **升級濫用**：什麼都丟 opus，成本爆炸；或相反，捨不得升級，在 haiku 上重試到死。

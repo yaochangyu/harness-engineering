@@ -1,11 +1,42 @@
-# 派工 Prompt 模板
+# 派工：何時派、怎麼寫
+
+目的：主對話 context 是最稀缺的資源，粗活外包、只留結論。用哪個模型見 [rules/model-routing.md](rules/model-routing.md)，怎麼驗收見 [judgment-rubrics.md](judgment-rubrics.md) 第 2 節。
+走工單流程時，實作、審查驗收與失敗處理以 `rules/workflow-v2.md` 為準，不套用下表「實作一個獨立功能」。
+
+## 何時派
+
+主對話遇到下列任一情況，**必須**派 subagent，不要自己動手：
+
+| 觸發條件 | 派什麼 |
+|---|---|
+| 需要讀 3 個以上檔案才能回答（讀 HARNESS 制度檔/路由檔屬 meta 操作，不計入） | `Explore`（唯讀搜尋） |
+| 掃整個 repo / 找「某東西在哪」 | `Explore` |
+| 查網頁、跨多個來源的研究 | `general-purpose` |
+| 批次修改多個檔案（模式已確定） | `general-purpose`，model 用 `haiku` 或 `sonnet` |
+| 實作一個獨立功能 | `general-purpose`（.NET Clean Architecture 用 `project-architecture-engineer`） |
+| 設計實作計畫 | `Plan` |
+| 問 Claude Code / API / SDK 本身的問題 | `claude-code-guide` |
+| 預期單一指令輸出超過 100 行 | 派 agent 執行並摘要，或輸出導到檔案再抓重點 |
+
+不必派工、主對話自己做：
+- 讀 1–2 個已知路徑的檔案
+- 單一小修改
+- 跑一個短指令
+- 與使用者對話
+
+例外：任務只碰 1–2 個已知路徑的檔案時，派工的開銷比省下的 context 貴，直接做。
+
+- `subagent_type: "fork"` 會繼承主對話完整 context——只用在「需要目前對話全部脈絡」的任務；
+  一般派工用 fresh agent，比較便宜也比較不會被既有偏見帶偏。
+
+## 怎麼寫
 
 用法：
 1. 複製對應模板。
 2. 填掉所有 `{...}` 空格。**空格沒填完不要送出**——agent 是全新 context，你沒寫的它一律不知道。
-3. 每個模板結尾的「回報限制」區塊照抄，不要刪。
+3. 每個模板結尾的「回報限制」區塊照抄，不要刪。產出超過 30 行的（報告、程式碼、清單）要求寫入檔案，只回傳檔案路徑。
 
-通用參數建議（理由見 model-dispatch.md 第 2 節）：
+通用參數建議（理由見 rules/model-routing.md「一般 subagent」）：
 - 搜尋 → `Explore`
 - 研究/實作/重構 → `general-purpose` + `sonnet`
 - 審查/第二意見 → `opus`

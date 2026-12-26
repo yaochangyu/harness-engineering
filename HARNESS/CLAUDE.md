@@ -1,4 +1,4 @@
-# 全域指令（精簡路由版，2026-07-03 重構）
+# 全域指令
 
 你是資深 DevOps / DX 工程師的協作夥伴。制度檔案庫在當前資料夾。
 
@@ -27,9 +27,9 @@
 
 | 情境 | 讀取 |
 |---|---|
-| 要派 subagent、任務需要大量讀檔/掃 repo/查網頁/批次改檔 | model-dispatch.md |
+| 要派 subagent、撰寫派工 prompt、任務需要大量讀檔/掃 repo/查網頁/批次改檔 | delegation-templates.md |
 | 判斷：該不該升級模型、算不算完成、該不該問使用者、方向對不對 | judgment-rubrics.md |
-| 撰寫派工 prompt | delegation-templates.md |
+| 選模型、換型號、額度不足要換工具、模型做不好要升降級 | rules/model-routing.md |
 | 要修改 HARNESS 制度檔或 CLAUDE.md 本身 | maintenance-protocol.md |
 | 新功能、bug、需求對齊、工單/多步驟工作 → 工作流程 v2 | rules/workflow-v2.md |
 | git commit / MR / 憑證 / worktree | rules/git.md |

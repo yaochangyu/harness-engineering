@@ -42,7 +42,7 @@
 ## 第三名：主對話下場做粗活＋完成無驗收（最容易失焦、宣稱完成但沒做好）
 
 **修法：**
-1. 〔已修〕`model-dispatch.md`：指揮官不下場、派工三件套、回報合約、升降級路徑、驗證不自驗。
+1. 〔已修〕`model-dispatch.md`（2026-12-27 已拆入 `delegation-templates.md`、`rules/model-routing.md`、`judgment-rubrics.md`）：指揮官不下場、派工三件套、回報合約、升降級路徑、驗證不自驗。
 2. 〔已修〕`judgment-rubrics.md`：完成判準、品質底線 checklist（附正反例）。
 3. 〔待使用者決定〕不常用的 MCP 改為 per-project 啟用：用 `claude mcp list` 檢視，
    把 gmail/calendar/drive/chrome-devtools 這類從全域移除、只在需要的專案加回。

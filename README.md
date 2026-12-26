@@ -126,7 +126,7 @@ HARNESS/
 ├── CLAUDE.md                    # 入口：核心規則＋路由表（symlink 目標）
 ├── README.md
 ├── check_harness.py             # 健康檢查：symlink、汙染、缺檔（Python）
-├── delegation-templates.md      # 五種任務的派工 prompt 模板
+├── delegation-templates.md      # 何時派 subagent、五種任務的派工 prompt 模板
 ├── diagnosis.md                 # harness 三大問題診斷，所有制度檔的設計依據
 ├── env.example.md               # 個人環境配置範本（實際值填 ~/.claude/env.md，不進版控）
 ├── install.py                   # 安裝腳本（冪等，Python，跨平台）
@@ -136,14 +136,14 @@ HARNESS/
 ├── judgment-rubrics.md          # 五套判準：升級/完成/該問/換路/品質底線
 ├── letter-to-future-sessions.md # 給未來 session：環境要事與制度退化預防
 ├── maintenance-protocol.md      # 制度檔修改權限分級、備份、精簡門檻
-├── model-dispatch.md            # 派工紀律：指揮官不下場、回報合約、升降級
 ├── plan-template.md             # 實作計畫範本
 ├── uninstall.py                 # 解除安裝：移除 symlink、還原備份（Python）
 ├── select-cli-tools.py          # 互動式 AI CLI 工具選擇器（Python，跨平台）
 ├── rules/
 │   ├── git.md                   # commit / MR / 憑證安全 / worktree / 發 MR-PR 前用 code-review-graph 產出變更影響報告
 │   ├── workflow-v2.md           # 目前的工作流程：分流、對齊、工單、計畫書
-│   ├── orca-cli-workers.md      # Orca 操作：開 tab、指令樣板、等待回報、收尾
+│   ├── orca-cli-workers.md      # Orca 操作：開 worktree 與對話、指令樣板、等待回報、收尾
+│   ├── model-routing.md         # 模型選擇：工單模型表、subagent 選型、換工具、升降級
 │   ├── workflow.md              # 舊版 plan.md 流程（已由 v2 取代）
 │   ├── mattpocock-workflow.md   # 舊版高階工作流條文（已由 v2 取代）
 │   ├── dotnet.md                # .NET / Cucumber 開發原則

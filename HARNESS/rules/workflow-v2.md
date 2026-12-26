@@ -25,12 +25,12 @@
 
 輸入是想法、目標、不做什麼；缺目標或範圍時自行推定，列為假設。過程檔案放 `docs/ideas/<單號>-<slug>/`。
 
-1. 主對話開想法單與 worktree，該 worktree 的對話就是主筆。
-2. 主筆查證後寫 `idea.md`（目標、不做、假設）與 `proposal.md`。
-3. 主筆派子代理扮演使用者盤問提案，主筆回答並修正，最多兩輪；仍有分歧就派另一個子代理仲裁。主筆同時載入 `domain-modeling`，把定案的新詞寫進 `GLOSSARY.md`，符合條件的決策寫進 `docs/adr/`。
+1. 主對話開想法單與 worktree，該 worktree 的對話就是主筆。啟動指令以 `/grill-with-docs` 開頭，並寫明「不問使用者，由子代理扮演使用者回答」。
+2. 主筆查證後寫 `idea.md`（目標、不做、假設）。
+3. 主筆照 `/grill-with-docs` 盤問，派子代理扮演使用者，依 `idea.md` 回答，最多兩輪；答不出來或有分歧就派另一個子代理仲裁。共識寫成 `proposal.md`，新詞寫進 `GLOSSARY.md`，符合條件的決策寫進 `docs/adr/`。
 4. 主筆派沒參與過的子代理審查，只給 `idea.md` 與 `proposal.md`，結論為通過或退回。退回修一次再審，仍不過就停下來問使用者。通過前不發布規格與工單。
 
-- 模型用第 3 節的表：主筆、仲裁、審查用審查欄，盤問用步驟 1、3 欄。
+- 模型見 [model-routing.md](model-routing.md)：主筆、仲裁、審查用審查欄，扮演使用者的子代理用開發欄。
 - 走 B 即授權開單、關單，以及依第 3 節併回主分支、刪 worktree；不含 push。
 - 直到工單全部做完，產品行為與 skill 要求的確認都由仲裁代答；安全、花費、難以回復的動作仍問使用者。
 - 全部做完後，主對話寫 `report.md`（結果、代決事項、假設、未解風險、連結），併回、關想法單，通知使用者一次。
@@ -82,15 +82,7 @@
 
 ### 模型
 
-專案 `CLAUDE.md` 有自己的模型表時，以專案為準。
-
-| 順序 | 步驟 1、3 與缺陷修正 | 步驟 2、4 審查與仲裁 |
-|---|---|---|
-| 1 | Claude `sonnet` | Claude `opus` |
-| 2 | Antigravity `gemini-4-hydrogen-medium` | Antigravity `gemini-4-neon-medium` |
-| 3 | Copilot `claude-sonnet-5.5` | Copilot `claude-opus-5.5` |
-
-前一順位額度不足或無法使用時，由主對話自行換下一個，不用問，事後回報換了什麼。三個順位都不能用時，發 `PushNotification` 告知原因與最早的重置時間，等可用後繼續。Antigravity 只用 Gemini，不用它的 Claude（額度太少）。
+步驟 1、3 與缺陷修正用開發欄，步驟 2、4 與仲裁用審查欄。型號、順位與切換方式見 [model-routing.md](model-routing.md)。
 
 ## 4. 決策
 
@@ -101,7 +93,7 @@
 
 ## 5. Orca 操作
 
-開 worktree 與對話、送指令、派審查子代理、等回報、換工具與收尾，都照 [orca-cli-workers.md](orca-cli-workers.md)。開 worktree 的 fallback 順序：**Orca worktree → `herdr worktree` → `git worktree`**。
+開 worktree 與對話、送指令、派審查子代理、等回報與收尾，都照 [orca-cli-workers.md](orca-cli-workers.md)；換模型或工具照 [model-routing.md](model-routing.md)。開 worktree 的 fallback 順序：**Orca worktree → `herdr worktree` → `git worktree`**。
 
 ## 6. 計畫書（非工單的多步驟工作）
 

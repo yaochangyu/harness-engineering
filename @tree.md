@@ -19,9 +19,8 @@
 - [CLAUDE.md](file:///home/yao/projects/harness-engineering/HARNESS/CLAUDE.md) - 入口：核心規則＋路由表
 - [AI-INSTRUCTIONS-MAPPING.md](file:///home/yao/projects/harness-engineering/HARNESS/AI-INSTRUCTIONS-MAPPING.md) - AI 代理指令檔完整位置對應表
 - [diagnosis.md](file:///home/yao/projects/harness-engineering/HARNESS/diagnosis.md) - harness 三大問題診斷
-- [model-dispatch.md](file:///home/yao/projects/harness-engineering/HARNESS/model-dispatch.md) - 派工紀律
 - [judgment-rubrics.md](file:///home/yao/projects/harness-engineering/HARNESS/judgment-rubrics.md) - 五套判準表
-- [delegation-templates.md](file:///home/yao/projects/harness-engineering/HARNESS/delegation-templates.md) - 派工 prompt 模板
+- [delegation-templates.md](file:///home/yao/projects/harness-engineering/HARNESS/delegation-templates.md) - 何時派 subagent、派工 prompt 模板
 - [maintenance-protocol.md](file:///home/yao/projects/harness-engineering/HARNESS/maintenance-protocol.md) - 制度檔修改權限與維護協議
 - [letter-to-future-sessions.md](file:///home/yao/projects/harness-engineering/HARNESS/letter-to-future-sessions.md) - 給未來 session 的環境說明
 - [plan-template.md](file:///home/yao/projects/harness-engineering/HARNESS/plan-template.md) - 實作計畫範本
@@ -40,7 +39,8 @@
 - [preprocess.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/preprocess.md) - 文件 / PDF / Office / 圖片分析前處理規範
 - [git.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/git.md) - Git commit, MR 與憑證安全規範
 - [workflow-v2.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/workflow-v2.md) - 目前的工作流程（分流、對齊、工單、計畫書）
-- [orca-cli-workers.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/orca-cli-workers.md) - Orca 操作（開 tab、指令樣板、等待回報、收尾）
+- [orca-cli-workers.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/orca-cli-workers.md) - Orca 操作（開 worktree 與對話、指令樣板、等待回報、收尾）
+- [model-routing.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/model-routing.md) - 模型選擇（工單模型表、subagent 選型、換工具、升降級）
 - [workflow.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/workflow.md) - plan.md, .issues, tree.md 工作流程（已由 v2 取代）
 - [mattpocock-workflow.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/mattpocock-workflow.md) - 高階軟體工程實作工作流條文（已由 v2 取代）
 - [codegraph.md](file:///home/yao/projects/harness-engineering/HARNESS/rules/codegraph.md) - CodeGraph 用法與 symlink 修復
