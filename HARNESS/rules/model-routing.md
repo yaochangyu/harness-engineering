@@ -11,13 +11,13 @@
 
 ## 工單流程的模型表
 
-| 順位 | 工具 | 開發欄（寫測試、開發、缺陷修正、扮演使用者） | 審查欄（審測試、審程式碼、仲裁、路線 B 主筆） |
-|---|---|---|---|
-| 1 | Claude | `--agent claude --model sonnet` | `--agent claude --model opus` |
-| 2 | Antigravity | `--agent antigravity --model gemini-4-hydrogen --effort medium --surface terminal` | `--agent antigravity --model gemini-4-neon --effort medium --surface terminal` |
-| 3 | Copilot | `--agent copilot --model claude-sonnet-5.5 --surface terminal` | `--agent copilot --model claude-opus-5.5 --surface terminal` |
+| 順位 | 工具 | 開發欄（寫測試、開發、缺陷修正、扮演使用者） | 審查欄（審測試、審程式碼、仲裁、路線 B 主筆） | effort | 介面 |
+|---|---|---|---|---|---|
+| 1 | Claude | `sonnet` | `opus` | 不指定 | 不指定 |
+| 2 | Antigravity | `gemini-4-hydrogen` | `gemini-4-neon` | `medium` | terminal |
+| 3 | Copilot | `claude-sonnet-5.5` | `claude-opus-5.5` | 不指定 | terminal |
 
-- 表中就是 `orca-ide worktree create` 與 `orca-ide agent launch` 的 `<啟動參數>`，整段貼上。
+- 啟動對話時把工具、型號、effort、介面都帶上，參數名稱看啟動指令的 `--help`。型號與 effort 是兩個參數，不要併成一個型號名稱。
 - Antigravity 只用 Gemini，不用它的 Claude（額度太少）。
 - Antigravity、Copilot 用 terminal 模式，額度或權限的錯誤才看得到；chat 模式只會沒有回應。
 
@@ -25,25 +25,20 @@
 
 - 前一順位額度不足或無法使用時，由主對話自行換下一個，不用問，事後回報換了什麼。
 - 三個順位都不能用時，發 `PushNotification` 告知原因與最早的重置時間，等可用後繼續。
-- `agy usage` 查 Antigravity 額度。
+- Antigravity 的額度用 `agy` 查，子指令看 `agy --help`。
 - Copilot 出現 `Access denied by policy settings` 時，用 `gh api copilot_internal/user --jq '{access_type_sku,cli_enabled}'` 查訂閱；`cli_enabled` 為 `false` 就跳過並告知使用者。
 
 ## 怎麼換
 
-在同一個 worktree 開新對話接手：
+在同一個 worktree 開新對話接手，不另開 worktree。指令查法與注意事項見 [orca-cli-workers.md](orca-cli-workers.md)。
 
-```bash
-orca-ide agent launch <啟動參數> --worktree path:<worktree> --prompt '<指令>' --json </dev/null
-```
-
-- 做到一半才換時，指令加上「前一個 agent 因額度中斷，先看 git status、git diff 與 git log <主分支>..HEAD，接續未完成的部分，不要重做」。
-- terminal 模式啟動後，用 `terminal read --terminal <handle> --screen` 確認已開始執行；停在「信任此資料夾」時先選信任。
-- terminal 模式不能用 `agent send`，後續指令改用 `terminal send --terminal <handle> --text '<指令>' --enter`。
+- 做到一半才換時，指令加上「前一個 agent 因額度中斷，先看未提交的修改與本分支比主分支多出的 commit，接續未完成的部分，不要重做」。
+- terminal 模式的對話不能用 chat 的傳訊方式，後續指令要送到該 terminal 並按下 Enter。
 
 ## 審查子代理的型號
 
 - **Claude**：worktree 對話派子代理時，`model` 填審查欄的型號。
-- **Antigravity、Copilot**：不能替子代理指定型號時，由主對話用上面的 `agent launch`，以審查欄在同一個 worktree 另開對話來審。
+- **Antigravity、Copilot**：不能替子代理指定型號時，由主對話以審查欄在同一個 worktree 另開對話來審。
 
 ## 一般 subagent
 
