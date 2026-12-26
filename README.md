@@ -133,8 +133,7 @@ HARNESS/
 ├── install-skills.py            # 全域 skills 安裝腳本（讀 skills-manifest*.txt）
 ├── skills-manifest.txt          # 全域通用工具 skills 安裝清單
 ├── skills-manifest-workflow.txt # 全域工作流程 skills 安裝清單
-├── judgment-rubrics.md          # 五套判準：升級/完成/該問/換路/品質底線
-├── letter-to-future-sessions.md # 給未來 session：環境要事與制度退化預防
+├── judgment-rubrics.md          # 四套判準：完成/該問/換路/品質底線
 ├── maintenance-protocol.md      # 制度檔修改權限分級、備份、精簡門檻
 ├── plan-template.md             # 實作計畫範本
 ├── uninstall.py                 # 解除安裝：移除 symlink、還原備份（Python）

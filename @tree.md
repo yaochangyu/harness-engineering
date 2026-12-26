@@ -19,10 +19,9 @@
 - [CLAUDE.md](file:///home/yao/projects/harness-engineering/HARNESS/CLAUDE.md) - 入口：核心規則＋路由表
 - [AI-INSTRUCTIONS-MAPPING.md](file:///home/yao/projects/harness-engineering/HARNESS/AI-INSTRUCTIONS-MAPPING.md) - AI 代理指令檔完整位置對應表
 - [diagnosis.md](file:///home/yao/projects/harness-engineering/HARNESS/diagnosis.md) - harness 三大問題診斷
-- [judgment-rubrics.md](file:///home/yao/projects/harness-engineering/HARNESS/judgment-rubrics.md) - 五套判準表
+- [judgment-rubrics.md](file:///home/yao/projects/harness-engineering/HARNESS/judgment-rubrics.md) - 四套判準表
 - [delegation-templates.md](file:///home/yao/projects/harness-engineering/HARNESS/delegation-templates.md) - 何時派 subagent、派工 prompt 模板
 - [maintenance-protocol.md](file:///home/yao/projects/harness-engineering/HARNESS/maintenance-protocol.md) - 制度檔修改權限與維護協議
-- [letter-to-future-sessions.md](file:///home/yao/projects/harness-engineering/HARNESS/letter-to-future-sessions.md) - 給未來 session 的環境說明
 - [plan-template.md](file:///home/yao/projects/harness-engineering/HARNESS/plan-template.md) - 實作計畫範本
 - [env.example.md](file:///home/yao/projects/harness-engineering/HARNESS/env.example.md) - 個人環境配置範本
 - [README.md](file:///home/yao/projects/harness-engineering/HARNESS/README.md) - 制度檔細部用途說明

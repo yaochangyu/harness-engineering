@@ -43,7 +43,6 @@
 │   ├── judgment-rubrics.md                # 判準表
 │   ├── delegation-templates.md            # 派工範本
 │   ├── maintenance-protocol.md            # 維護協議
-│   ├── letter-to-future-sessions.md       # 未來 session 說明
 │   ├── plan-template.md                   # 實作計畫範本
 │   ├── env.example.md                     # 環境配置範本
 │   ├── install.py                        # 安裝腳本

@@ -4,7 +4,16 @@
 
 ## 開 worktree 與對話
 
-開 worktree 的 fallback 順序：**`orca` worktree → `herdr worktree`（`herdr worktree create --cwd <repo> --branch <分支> --base <主分支>`）→ `git worktree`**；沒有 Orca worktree 時改用 `herdr worktree`，仍不可用最後才用 `git worktree`。
+開 worktree 的 fallback 順序：**`orca` worktree → `herdr worktree` → `git worktree`**，前一個不可用才用下一個。
+
+三種都開在 `../.worktrees/<專案>/<單號>-<slug>`（相對於 repo 根目錄，指令也在 repo 根目錄執行），資料夾名稱必須帶工單的單號與名稱，例如 `../.worktrees/auth-platform/2-login-page`。不放在 repo 裡面（會讀到兩份 `CLAUDE.md`，.NET、npm 也會往上層用到主分支的檔案）：
+
+- **orca**：每個專案設定一次，之後自動加上專案名稱這一層，`--name` 填 `<單號>-<slug>`。`<setup-id>` 用 `orca-ide project setups --json` 查。
+  ```bash
+  orca-ide project setup-update --setup <setup-id> --worktree-base-path ../.worktrees --json </dev/null
+  ```
+- **herdr**：`herdr worktree create --cwd <repo> --branch <分支> --base <主分支> --path ../.worktrees/<專案>/<單號>-<slug> --no-focus`
+- **git**：`git worktree add -b <分支> ../.worktrees/<專案>/<單號>-<slug> <主分支>`
 
 ```bash
 # 開 worktree 並啟動對話；取 result.worktree.path 與 result.launch.outcome.sessionId

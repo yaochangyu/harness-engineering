@@ -45,10 +45,9 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 |---|---|---|
 | CLAUDE.md | 入口：核心規則＋路由表（symlink 目標） | 每個 session 自動載入 |
 | diagnosis.md | harness 三大問題診斷＋修法（含待使用者決定事項） | 使用者；未來 session 想懂「為什麼這樣設計」時 |
-| judgment-rubrics.md | 五套判準（升級/完成/該問/換路/品質底線），各附正反例 | 主模型，拿不定主意時 |
+| judgment-rubrics.md | 四套判準（完成/該問/換路/品質底線），各附正反例 | 主模型，拿不定主意時 |
 | delegation-templates.md | 何時派 subagent、五種任務的派工 prompt 模板（搜尋/實作/重構/研究/審查） | 主模型，派 subagent 前 |
 | maintenance-protocol.md | 制度檔的修改權限分級、備份、教訓格式、精簡門檻 | 任何要改制度檔的 session |
-| letter-to-future-sessions.md | 環境三要事、制度退化模式與預防、交接狀態 | 新 session 第一次接手時 |
 | rules/git.md | commit/MR/憑證安全/worktree/發 MR-PR 前用 code-review-graph 產出變更影響報告 | 做 git 操作時 |
 | rules/workflow-v2.md | 目前的工作流程：分流判斷、對齊、工單（worktree／worktree 對話）、決策、計畫書 | 新功能、bug、需求對齊、工單或多步驟工作時 |
 | rules/orca-cli-workers.md | Orca 操作：開 worktree／對話、指令樣板、派審查與仲裁子代理、等待回報、收尾 | 用 Orca 開 worktree 或派工 CLI worker 時 |

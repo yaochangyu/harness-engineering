@@ -28,8 +28,8 @@
 | 情境 | 讀取 |
 |---|---|
 | 要派 subagent、撰寫派工 prompt、任務需要大量讀檔/掃 repo/查網頁/批次改檔 | delegation-templates.md |
-| 判斷：該不該升級模型、算不算完成、該不該問使用者、方向對不對 | judgment-rubrics.md |
-| 選模型、換型號、額度不足要換工具、模型做不好要升降級 | rules/model-routing.md |
+| 判斷：算不算完成、該不該問使用者、方向對不對 | judgment-rubrics.md |
+| 選模型、換型號、額度不足要換工具、該不該升級模型 | rules/model-routing.md |
 | 要修改 HARNESS 制度檔或 CLAUDE.md 本身 | maintenance-protocol.md |
 | 新功能、bug、需求對齊、工單/多步驟工作 → 工作流程 v2 | rules/workflow-v2.md |
 | git commit / MR / 憑證 / worktree | rules/git.md |
@@ -43,7 +43,6 @@
 | 分析、搜尋或建立既有程式碼索引（優先 codegraph/codebase-memory-mcp/graphify） | rules/code-search.md |
 | 自動化探索或操作網頁（agent-browser / webwright / playwright） | rules/web-automation.md |
 | 只要輸入含 PDF / Word / PowerPoint / Excel / 圖片 / HTML / 壓縮包等文件附件，進入 AI 分析前先讀 `rules/preprocess.md` | rules/preprocess.md |
-| 新 session 第一次接手這個環境 | letter-to-future-sessions.md |
 | 該 session 有裝 oh-my-claudecode (OMC) plugin，要用其多代理協作/skills | rules/omc.md |
 | repo 根目錄有 `.codegraph/` 索引，要理解/定位程式碼符號、呼叫關係 | rules/codegraph.md |
 
