@@ -51,8 +51,8 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 | maintenance-protocol.md | 制度檔的修改權限分級、備份、教訓格式、精簡門檻 | 任何要改制度檔的 session |
 | letter-to-future-sessions.md | 環境三要事、制度退化模式與預防、交接狀態 | 新 session 第一次接手時 |
 | rules/git.md | commit/MR/憑證安全/worktree/發 MR-PR 前用 code-review-graph 產出變更影響報告 | 做 git 操作時 |
-| rules/workflow-v2.md | 目前的工作流程：分流判斷、對齊、工單（worktree／Orca tab）、決策、計畫書 | 新功能、bug、需求對齊、工單或多步驟工作時 |
-| rules/orca-cli-workers.md | Orca 操作：開 worktree／tab、指令樣板、派審查子代理、等待回報、收尾 | 用 Orca 開 tab 或派工 CLI worker 時 |
+| rules/workflow-v2.md | 目前的工作流程：分流判斷、對齊、工單（worktree／worktree 對話）、決策、計畫書 | 新功能、bug、需求對齊、工單或多步驟工作時 |
+| rules/orca-cli-workers.md | Orca 操作：開 worktree／對話、指令樣板、派審查子代理、等待回報、收尾 | 用 Orca 開 worktree 或派工 CLI worker 時 |
 | rules/workflow.md | plan.md/.issues/tree.md 流程＋觸發條件 | 已由 workflow-v2.md 取代，路由表不再指向 |
 | rules/mattpocock-workflow.md | 高階軟體工程實作工作流（Grilling/Spec/TDD/CodeReview/plan.md） | 已由 workflow-v2.md 取代，路由表不再指向 |
 | rules/dotnet.md | .NET/Cucumber 開發原則 | .NET 專案 |
