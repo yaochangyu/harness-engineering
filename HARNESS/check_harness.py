@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import difflib
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -38,62 +39,64 @@ def print_installer_diff(src: Path, entry: Path) -> None:
         print(f"  │ {line}")
 
 
+def get_valid_targets(harness: Path, src: Path) -> set[Path]:
+    """回傳允許的制度庫 CLAUDE.md 目標路徑（含同一 git repo 所有有效 worktree）。"""
+    targets = {src.resolve()}
+    try:
+        top = subprocess.run(
+            ["git", "-C", str(harness), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, check=True, encoding="utf-8",
+        ).stdout.strip()
+        rel_src = src.resolve().relative_to(Path(top).resolve())
+        wt_out = subprocess.run(
+            ["git", "-C", str(harness), "worktree", "list", "--porcelain"],
+            capture_output=True, text=True, check=True, encoding="utf-8",
+        ).stdout
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return targets
+
+    for line in wt_out.splitlines():
+        if line.startswith("worktree "):
+            candidate = Path(line.removeprefix("worktree ")) / rel_src
+            if candidate.exists():
+                targets.add(candidate.resolve())
+    return targets
+
+
 def main():
     harness = Path(__file__).parent.resolve()
-    entry = Path.home() / ".claude" / "CLAUDE.md"
-    gemini_entry = Path.home() / ".gemini" / "GEMINI.md"
-    copilot_entry1 = Path.home() / ".github" / "copilot-instructions.md"
-    copilot_entry2 = Path.home() / ".copilot" / "copilot-instructions.md"
+    home = Path.home()
     src = harness / "CLAUDE.md"
+    valid_targets = get_valid_targets(harness, src)
     problems = 0
 
     print("=== harness 健康檢查 ===")
 
-    if entry.is_symlink() and Path(entry.resolve()) == Path(src.resolve()):
-        print(f"[OK] 入口 symlink 正常：~/.claude/CLAUDE.md → {src}")
-    else:
-        problems = 1
-        print("[問題] ~/.claude/CLAUDE.md 不再指向制度庫（可能被安裝器覆蓋成普通檔案）")
-        if entry.exists() and not entry.is_symlink():
-            print("  ├─ 以下是安裝器寫入的內容與制度庫版本的差異（+ 開頭為安裝器新增）：")
-            print_installer_diff(src, entry)
-            print("  ├─ 修復步驟：")
-            print(f"  │  1. 有價值的新增內容 → 搬到 {harness}/rules/ 新子檔，並在 {src} 路由表加一行")
-            print(f"  │  2. 先備份安裝器版本：{copy_cmd(entry, harness / 'backup' / f'CLAUDE.md.installer.{TODAY}.md')}")
-            print(f"  └─ 3. 還原入口：{relink_cmd(src, entry)}")
-        else:
-            print(f"  └─ 修復：{relink_cmd(src, entry)}")
+    copilot_entry1 = home / ".github" / "copilot-instructions.md"
+    copilot_entry2 = home / ".copilot" / "copilot-instructions.md"
+    entries = [
+        (home / ".claude" / "CLAUDE.md", "入口 symlink 正常", "~/.claude/CLAUDE.md", f"CLAUDE.md.installer.{TODAY}.md"),
+        (home / ".gemini" / "GEMINI.md", "Gemini 入口 symlink 正常", "~/.gemini/GEMINI.md", f"GEMINI.md.installer.{TODAY}.md"),
+        (copilot_entry1, "Copilot 入口 symlink 正常", str(copilot_entry1), f"copilot-instructions.md.installer.{TODAY}.md"),
+        (copilot_entry2, "Copilot 入口 symlink 正常", str(copilot_entry2), f"copilot-instructions.md.installer.{TODAY}.md"),
+    ]
 
-    if gemini_entry.is_symlink() and Path(gemini_entry.resolve()) == Path(src.resolve()):
-        print(f"[OK] Gemini 入口 symlink 正常：~/.gemini/GEMINI.md → {src}")
-    else:
-        problems = 1
-        print("[問題] ~/.gemini/GEMINI.md 不再指向制度庫（可能被安裝器覆蓋成普通檔案）")
-        if gemini_entry.exists() and not gemini_entry.is_symlink():
-            print("  ├─ 以下是安裝器寫入的內容與制度庫版本的差異（+ 開頭為安裝器新增）：")
-            print_installer_diff(src, gemini_entry)
-            print("  ├─ 修復步驟：")
-            print(f"  │  1. 有價值的新增內容 → 搬到 {harness}/rules/ 新子檔，並在 {src} 路由表加一行")
-            print(f"  │  2. 先備份安裝器版本：{copy_cmd(gemini_entry, harness / 'backup' / f'GEMINI.md.installer.{TODAY}.md')}")
-            print(f"  └─ 3. 還原入口：{relink_cmd(src, gemini_entry)}")
-        else:
-            print(f"  └─ 修復：{relink_cmd(src, gemini_entry)}")
-
-    for copilot_entry in [copilot_entry1, copilot_entry2]:
-        if copilot_entry.is_symlink() and Path(copilot_entry.resolve()) == Path(src.resolve()):
-            print(f"[OK] Copilot 入口 symlink 正常：{copilot_entry} → {src}")
+    for entry_path, ok_prefix, label, backup_name in entries:
+        target = entry_path.resolve() if entry_path.is_symlink() and entry_path.exists() else None
+        if target is not None and target in valid_targets:
+            print(f"[OK] {ok_prefix}：{label} → {target}")
         else:
             problems = 1
-            print(f"[問題] {copilot_entry} 不再指向制度庫（可能被安裝器覆蓋成普通檔案）")
-            if copilot_entry.exists() and not copilot_entry.is_symlink():
+            print(f"[問題] {label} 不再指向制度庫（可能被安裝器覆蓋成普通檔案）")
+            if entry_path.exists() and not entry_path.is_symlink():
                 print("  ├─ 以下是安裝器寫入的內容與制度庫版本的差異（+ 開頭為安裝器新增）：")
-                print_installer_diff(src, copilot_entry)
+                print_installer_diff(src, entry_path)
                 print("  ├─ 修復步驟：")
                 print(f"  │  1. 有價值的新增內容 → 搬到 {harness}/rules/ 新子檔，並在 {src} 路由表加一行")
-                print(f"  │  2. 先備份安裝器版本：{copy_cmd(copilot_entry, harness / 'backup' / f'copilot-instructions.md.installer.{TODAY}.md')}")
-                print(f"  └─ 3. 還原入口：{relink_cmd(src, copilot_entry)}")
+                print(f"  │  2. 先備份安裝器版本：{copy_cmd(entry_path, harness / 'backup' / backup_name)}")
+                print(f"  └─ 3. 還原入口：{relink_cmd(src, entry_path)}")
             else:
-                print(f"  └─ 修復：{relink_cmd(src, copilot_entry)}")
+                print(f"  └─ 修復：{relink_cmd(src, entry_path)}")
 
     lines = sum(1 for _ in open(src, encoding="utf-8")) if src.exists() else 0
     if lines <= 60:
