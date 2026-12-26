@@ -142,8 +142,9 @@ HARNESS/
 ├── select-cli-tools.py          # 互動式 AI CLI 工具選擇器（Python，跨平台）
 ├── rules/
 │   ├── git.md                   # commit / MR / 憑證安全 / worktree / 發 MR-PR 前用 code-review-graph 產出變更影響報告
-│   ├── workflow.md              # plan.md / .issues / tree.md 流程與觸發條件
-│   ├── mattpocock-workflow.md   # 高階軟體工程實作工作流條文（Grilling/Spec/TDD/CodeReview）
+│   ├── workflow-v2.md           # 目前的工作流程：分流、對齊、工單、計畫書
+│   ├── workflow.md              # 舊版 plan.md 流程（已由 v2 取代）
+│   ├── mattpocock-workflow.md   # 舊版高階工作流條文（已由 v2 取代）
 │   ├── dotnet.md                # .NET / Cucumber 開發原則
 │   ├── python.md                # Python 開發原則（uv）
 │   ├── tools.md                 # rtk / ctx7 / ticket CLI / Workspace / 寫作 skills
@@ -156,11 +157,11 @@ HARNESS/
 
 ## 高階工程工作流程與技能安裝 (mattpocock-workflow)
 
-本專案提供整合 **Matt Pocock 技能庫** 與 **Harness 本地規範** 的端到端進階工作流程（含需求磨礪、領域建模、規格拆解、TDD 紅綠切片與雙軸代碼審查）。
+本專案提供整合 **Matt Pocock 技能庫** 與 **Harness 本地規範** 的端到端工作流程（含需求對齊、規格拆解、工單開發、先寫測試與代碼審查）。
 
 ### 1. 觸發方式
 * 在 AI 對話中下達 **`/mattpocock-workflow`**。
-* 或對 AI 說明：「*請進行高階工作流/雙軸審查*」，AI 便會自動路由讀取 [`HARNESS/rules/mattpocock-workflow.md`](HARNESS/rules/mattpocock-workflow.md)。
+* 或對 AI 說明：「*請進行高階工作流/雙軸審查*」，AI 便會自動路由讀取 [`HARNESS/rules/workflow-v2.md`](HARNESS/rules/workflow-v2.md)。
 
 ### 2. 所需子技能之 `npx skills` 安裝方式
 當執行高階工作流時，若環境缺乏子技能（`grill-with-docs`, `to-spec`, `to-tickets`, `tdd`, `code-review`, `domain-modeling`, `setup-matt-pocock-skills`），可以使用 `npx skills` 進行安裝：

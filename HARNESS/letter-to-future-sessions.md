@@ -16,7 +16,7 @@
 ### 2. 使用者的規則有明確的「原生情境」：.NET 工作專案＋自架 GitLab（位址見 `~/.claude/env.md`）
 做法：在其他情境（隨手腳本、wiki 整理、非 .NET 專案）**判斷適用性再套用**，
 不要在一個 Python 小工具上長出 .plan.md＋tree.md＋.issues 三件套。
-判斷方法已寫在 rules/workflow.md 的觸發條件表——先查表，不要憑感覺。
+判斷方法已寫在 rules/workflow-v2.md 第 1 節的分流表——先查表，不要憑感覺。
 
 理由：plan.md 儀式、Cucumber 中文步驟、ticket CLI、Clean Architecture agent，都是為那個情境設計的。
 

@@ -1,6 +1,6 @@
 ---
 name: mattpocock-workflow
-description: 端到端軟體工程工作流。結合 /grill-with-docs 磨礪、/to-spec、/to-tickets、plan.md 步驟追蹤、/tdd 紅綠切片與 /code-review 雙軸審查。
+description: 端到端軟體工程工作流（HARNESS 工作流程 v2）。結合 /grill-with-docs 對齊、/to-spec、/to-tickets 拆單、/implement-spec 開發與 /code-review 審查。
 ---
 
 # Matt Pocock Skills × Harness 本地規範 端到端工作流
@@ -8,20 +8,14 @@ description: 端到端軟體工程工作流。結合 /grill-with-docs 磨礪、/
 當使用者下達 `/mattpocock-workflow` 指令，或要求進行高階軟體工程重構與多步驟開發時，載入本技能。
 
 > [!IMPORTANT]
-> 完整 SOP（前置檢查、四階段細部規範、Mermaid 流程圖）的權威來源在
-> `HARNESS/rules/mattpocock-workflow.md`。**本檔只做觸發入口與速查索引，不重複維護步驟細節**——
+> 完整 SOP 的權威來源在 `HARNESS/rules/workflow-v2.md`。**本檔只做觸發入口與速查索引，不重複維護步驟細節**——
 > 執行前務必先讀該檔，勿只憑下方摘要動作，避免兩處文件內容 drift。
 
-## 何時用這套工作流，而非 `rules/workflow.md`
+## 速查
 
-跨模組的複雜重構、或需要先盤問對齊設計邊界／TDD 紅綠切片／雙軸審查時，才升級到本工作流；
-一般多檔案/多步驟的實作仍走 `rules/workflow.md`（單一 plan.md 追蹤即可，不需要磨礪與雙軸審查儀式）。
+1. **分流** — 依第 1 節判斷直接做、工單流程或計畫書
+2. **對齊** — 需求不清楚時 `/grill-with-docs` → `/to-spec` → `/to-tickets`
+3. **工單** — 寫測試（紅燈）→ 審測試 → `/implement-spec` 開發 → `/code-review`
+4. **收尾** — 完整測試通過、併回、關單
 
-## 四階段速查
-
-1. **對齊** — `/grill-with-docs` 盤問邊界 → 更新 `CONTEXT.md` / `docs/adr/`
-2. **計畫** — `/to-spec` + `/to-tickets` 拆解 → 建立 Harness `plan.md`，取得使用者確認
-3. **實作** — 逐步 `/tdd`（Seam → 紅 → 綠），每步完成停下請示確認
-4. **審查封存** — `/code-review` 雙軸審查（Standards + Spec 平行子代理）→ commit（無 Co-authored-by）→ plan.md 移入 `.archive/`
-
-詳細規則、前置技能安裝流程、Mermaid 時序圖，見 `HARNESS/rules/mattpocock-workflow.md`。
+角色分工、模型、決策與 Orca 操作，見 `HARNESS/rules/workflow-v2.md`。

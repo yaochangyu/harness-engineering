@@ -31,8 +31,7 @@
 | 判斷：該不該升級模型、算不算完成、該不該問使用者、方向對不對 | judgment-rubrics.md |
 | 撰寫派工 prompt | delegation-templates.md |
 | 要修改 HARNESS 制度檔或 CLAUDE.md 本身 | maintenance-protocol.md |
-| 實作功能（多檔案/多步驟）→ plan.md、.issues、tree.md 流程 | rules/workflow.md |
-| 跨模組複雜重構、需先盤問對齊設計/TDD紅綠/雙軸審查 | rules/mattpocock-workflow.md |
+| 新功能、bug、需求對齊、工單/多步驟工作 → 工作流程 v2 | rules/workflow-v2.md |
 | git commit / MR / 憑證 / worktree | rules/git.md |
 | .NET / Cucumber 開發 | rules/dotnet.md |
 | 使用 Python 開發 / 寫腳本 | rules/python.md |

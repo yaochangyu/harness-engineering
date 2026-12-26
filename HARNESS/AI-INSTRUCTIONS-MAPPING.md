@@ -56,7 +56,7 @@
 │   ├── backup/                            # 備份目錄
 │   └── rules/
 │       ├── git.md                         # Git 操作規則
-│       ├── workflow.md                    # 工作流程
+│       ├── workflow-v2.md                 # 工作流程
 │       ├── dotnet.md                      # .NET 開發
 │       ├── python.md                      # Python 開發（uv）
 │       ├── tools.md                       # 工具使用

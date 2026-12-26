@@ -117,7 +117,7 @@ def main():
     required_files = [
         "CLAUDE.md", "README.md", "model-dispatch.md", "judgment-rubrics.md",
         "delegation-templates.md", "maintenance-protocol.md", "letter-to-future-sessions.md",
-        "diagnosis.md", "rules/git.md", "rules/workflow.md", "rules/dotnet.md", "rules/tools.md"
+        "diagnosis.md", "rules/git.md", "rules/workflow-v2.md", "rules/dotnet.md", "rules/tools.md"
     ]
     missing = []
     for f in required_files:
