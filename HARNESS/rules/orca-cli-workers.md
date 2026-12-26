@@ -1,6 +1,6 @@
 # Orca 派工 CLI worker（agy / claude / copilot）
 
-一個 worktree 帶一個對話，用 `agent send` 送後續指令、以回報檔取結果。流程與角色見 [workflow-v2.md](workflow-v2.md)，模型與切換見 [model-routing.md](model-routing.md)；專案另有操作手冊時，專案的值與腳本以手冊為準。
+每張工單一個 worktree 帶一個對話，用 `agent send` 送後續指令、以回報檔取結果。流程與角色見 [workflow-v2.md](workflow-v2.md)，模型與切換見 [model-routing.md](model-routing.md)；專案另有操作手冊時，專案的值與腳本以手冊為準。
 
 ## 開 worktree 與對話
 
@@ -27,6 +27,13 @@ orca-ide agent show orca_session_id:<sessionId> --json </dev/null
 orca-ide agent read orca_session_id:<sessionId> --json </dev/null
 ```
 
+路線 B 的主筆不開 worktree，直接在主 checkout 開對話，後續一樣用 `agent send`：
+
+```bash
+orca-ide agent launch <審查欄啟動參數> --worktree path:<repo 根目錄的絕對路徑> --prompt '/grill-with-docs <指令>' --json </dev/null
+```
+
+- 主筆只提交自己寫的文件到主分支，不動其他未提交的修改；主筆完成並提交後，主對話才開工單的 worktree。
 - `<啟動參數>` 從 [model-routing.md](model-routing.md) 的「工單流程的模型表」整段貼上；terminal 模式的後續指令與讀取方式也見該檔。`prompt.outcome` 為 `journaled` 或 `handed-to-terminal` 才算指令已送達。
 - `orca-ide` 指令結尾一律加 `</dev/null`，否則在 WSL 會掛住；從 Python 呼叫時設 `stdin=subprocess.DEVNULL`。
 - 指令用單引號包住。`/grill-with-docs`、`/to-spec`、`/to-tickets`、`/implement-spec` 只能放在訊息最前面，寫在句中不會載入，agent 也不能自行載入，所以各自送一則。
