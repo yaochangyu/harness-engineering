@@ -352,6 +352,18 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         self.assertIn("安裝器寫入的內容", result.stdout)
         self.assertIn("修復步驟", result.stdout)
 
+    def test_regular_file_identical_copy_returns_ok(self) -> None:
+        """Windows 無 symlink 權限退回複製時，若內容與制度庫一致應視為 [OK]。"""
+        copied_rel = Path(".copilot/copilot-instructions.md")
+        copied_entry = self.fake_home / copied_rel
+        copied_entry.unlink()
+        copied_entry.write_bytes(self.main_claude_md.read_bytes())
+
+        result = self._run_check(self.main_repo)
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("複製模式", result.stdout)
+
     def test_non_git_dir_valid_symlinks_returns_ok(self) -> None:
         """非 git 環境下入口 symlink 指向該目錄 HARNESS/CLAUDE.md 應維持 [OK] 與 exit code 0。"""
         non_git_dir = self.root / "non-git"

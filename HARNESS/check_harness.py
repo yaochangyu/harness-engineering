@@ -110,6 +110,10 @@ def main():
         target = entry_path.resolve() if entry_path.is_symlink() and entry_path.exists() else None
         if target is not None and target in valid_targets:
             print(f"[OK] {ok_prefix}：{label} → {target}")
+        elif entry_path.is_file() and not entry_path.is_symlink() and any(
+            entry_path.read_bytes() == t.read_bytes() for t in valid_targets
+        ):
+            print(f"[OK] {ok_prefix}（複製模式）：{label}（制度庫更新後請重跑 install.py 同步）")
         else:
             problems = 1
             print(f"[問題] {label} 不再指向制度庫（可能被安裝器覆蓋成普通檔案）")

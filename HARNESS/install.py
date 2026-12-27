@@ -261,10 +261,11 @@ def main():
         try:
             link.unlink(missing_ok=True)
             link.symlink_to(target)
+            print(f"[OK] 已建立：{link} → {target}")
         except OSError:
             link.unlink(missing_ok=True)
             shutil.copy(src, link)
-        print(f"[OK] 已建立：{link} → {target}")
+            print(f"[OK] 已複製（無 symlink 權限）：{link} ← {src}")
 
     # 建立 Copilot 與 OpenCode 入口軟連結
     for copilot_entry in [copilot_entry1, copilot_entry2]:
