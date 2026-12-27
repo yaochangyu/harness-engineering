@@ -5,7 +5,7 @@
 - [pyproject.toml](pyproject.toml) - 專案配置檔
 - [CLAUDE.md](CLAUDE.md) - 實體檔案，內容同步自 `HARNESS/CLAUDE.md`
 - [.archive/](.archive) - 已封存的實作計畫目錄
-- [.issues/](.issues) - 問題/教訓紀錄目錄（harness-install、windows-encoding、solidify-root-claude）
+- [.issues/](.issues) - 問題/教訓紀錄目錄（harness-install、windows-encoding、solidify-root-claude、workflow-v2）
 
 ## skills/ - Claude Code 專案層級 skills
 ### harness-install/
@@ -39,7 +39,6 @@
 - [workflow-v2.md](HARNESS/rules/workflow-v2.md) - 目前的工作流程（分流、對齊、工單、計畫書）
 - [orca-cli-workers.md](HARNESS/rules/orca-cli-workers.md) - Orca 操作（開 worktree 與對話、指令樣板、等待回報、收尾）
 - [model-routing.md](HARNESS/rules/model-routing.md) - 模型選擇（工單模型表、subagent 選型、換工具、升降級）
-- [workflow.md](HARNESS/rules/workflow.md) - plan.md, .issues, tree.md 工作流程（已由 v2 取代）
 - [codegraph.md](HARNESS/rules/codegraph.md) - CodeGraph 用法與入口引用修復
 - [dotnet.md](HARNESS/rules/dotnet.md) - .NET 與 Cucumber 開發原則
 - [python.md](HARNESS/rules/python.md) - Python 開發原則（uv）

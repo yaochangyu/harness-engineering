@@ -8,7 +8,7 @@
 **修法：**
 1. 〔已修〕CLAUDE.md 改為精簡路由，ctx7 段落刪除（`rules/context7.md` 已自動載入，留一份即可）。
 2. 〔已修〕RTK 長說明移到 `rules/tools.md`，CLAUDE.md 只留一行。
-3. 〔已修〕plan/tree/issues 流程移到 `rules/workflow.md`，並加上**觸發條件**：
+3. 〔已修〕plan/tree/issues 流程移到 `rules/workflow.md`（該檔已由 `rules/workflow-v2.md` 取代並刪除），並加上**觸發條件**：
    只有「使用者要求實作功能，且預計改 2 個以上檔案或多步驟」才啟用，回答問題、單檔小修不啟用。
 
 **證據（已知事實）：**

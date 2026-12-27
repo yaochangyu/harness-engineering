@@ -144,7 +144,6 @@ HARNESS/
 │   ├── workflow-v2.md           # 目前的工作流程：分流、對齊、工單、計畫書
 │   ├── orca-cli-workers.md      # Orca 操作：開 worktree 與對話、指令樣板、等待回報、收尾
 │   ├── model-routing.md         # 模型選擇：工單模型表、subagent 選型、換工具、升降級
-│   ├── workflow.md              # 舊版 plan.md 流程（已由 v2 取代）
 │   ├── dotnet.md                # .NET / Cucumber 開發原則
 │   ├── python.md                # Python 開發原則（uv）
 │   ├── tools.md                 # rtk / ctx7 / ticket CLI / Workspace / 寫作 skills
@@ -170,7 +169,7 @@ HARNESS/
   不做：<明確排除的範圍>
   ```
 
-專案需要有工單系統，並安裝 [Orca](https://github.com/stablyai/orca)；缺少任一項時改用計畫書。每個專案第一次使用前，先執行一次 `/setup-matt-pocock-skills`。
+專案需要有工單系統（`/setup-matt-pocock-skills` 設定的本機檔案工單也算），沒有時改用計畫書。建議安裝 [Orca](https://github.com/stablyai/orca)；沒有時流程不變，工具改用 herdr，再不行用 git。每個專案第一次使用前，先執行一次 `/setup-matt-pocock-skills`。
 
 ### 2. 安裝所需的 skill
 * **用安裝器（建議）**：讀取 [`HARNESS/skills-manifest-workflow.txt`](HARNESS/skills-manifest-workflow.txt)，列出缺少的項目，同意後安裝到全域。

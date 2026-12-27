@@ -60,7 +60,6 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 | rules/workflow-v2.md | 目前的工作流程：分流判斷、對齊、工單（worktree／worktree 對話）、決策、計畫書 | 新功能、bug、需求對齊、工單或多步驟工作時 |
 | rules/orca-cli-workers.md | Orca 操作：開 worktree／對話、指令樣板、派審查與仲裁子代理、等待回報、收尾 | 用 Orca 開 worktree 或派工 CLI worker 時 |
 | rules/model-routing.md | 模型選擇：工單流程模型表、一般 subagent 選型、換工具、升降級 | 選模型、換型號、額度不足或模型做不好時 |
-| rules/workflow.md | plan.md/.issues/tree.md 流程＋觸發條件 | 已由 workflow-v2.md 取代，路由表不再指向 |
 | rules/dotnet.md | .NET/Cucumber 開發原則 | .NET 專案 |
 | rules/python.md | Python 開發原則（虛擬環境用 uv） | 使用 Python 開發 / 寫腳本 |
 | rules/tools.md | rtk/ctx7/ticket CLI/Workspace/LLM wiki/寫作 skills | 用到對應工具時 |
