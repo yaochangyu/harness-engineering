@@ -24,13 +24,13 @@
 **修法：**
 1. 〔已修〕斷開 symlink：`~/.claude/CLAUDE.md` 改為 Claude 專屬實體檔；
    Copilot 的 `copilot-instructions.md` 原封不動。要還原：
-   `ln -sf /mnt/d/lab/github-copilot/.github/copilot-instructions.md ~/.claude/CLAUDE.md`
+   `ln -sf <舊版 Copilot repo>/.github/copilot-instructions.md ~/.claude/CLAUDE.md`
 2. 〔待使用者決定〕settings.local.json：把憑證移到集中存放位置（實際位置先與使用者確認），
    並刪掉 memory 的矛盾設定其中一邊。**弱模型不可自行改 settings**（見 maintenance-protocol.md）。
 3. 〔待使用者決定〕superclaude 遺留檔搬到 `~/.claude/backups/` 或刪除。
 
 **證據（已知事實）：**
-- `~/.claude/CLAUDE.md` 是 **symlink** → `/mnt/d/lab/github-copilot/.github/copilot-instructions.md`，
+- `~/.claude/CLAUDE.md` 是 **symlink** → `<舊版 Copilot repo>/.github/copilot-instructions.md`，
   與 GitHub Copilot 共用。改其中一邊會默默影響另一邊，且兩個工具的最佳寫法不同。
 - `~/.claude/settings.local.json` 的 `enabledMcpjsonServers` 與 `disabledMcpjsonServers`
   **同時**包含 `"memory"`，行為不可預期。

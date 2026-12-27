@@ -85,4 +85,4 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 ## 搬移與還原
 
 - 搬移本目錄時：在新位置重跑 `uv run HARNESS/install.py` 更新 `~/.claude/harness` 連結與各 Agent 的入口。
-- 還原舊制度：`ln -sf /mnt/d/lab/github-copilot/.github/copilot-instructions.md ~/.claude/CLAUDE.md`，其餘 Agent 亦同理。
+- 還原舊制度：執行 `uv run HARNESS/uninstall.py`（會移除引用與 symlink，並視情況還原 `backup/` 內的備份）。
