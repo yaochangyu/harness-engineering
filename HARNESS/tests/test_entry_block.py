@@ -62,6 +62,23 @@ class EntryBlockTest(unittest.TestCase):
         self.assertFalse(self.entry.is_symlink())
         self.assertEqual(self.src.read_text(encoding="utf-8"), "# 制度\n")
 
+    def test_legacy_upgrade_restores_replaced_content(self) -> None:
+        self.backup.mkdir()
+        (self.backup / "CLAUDE.md.replaced.2026-01-01.md").write_text("舊的\n", encoding="utf-8")
+        (self.backup / "CLAUDE.md.replaced.2026-02-01.md").write_text("我原本的\n", encoding="utf-8")
+        self.entry.symlink_to(self.src)
+        self.add()
+        self.assertEqual(self.entry.read_text(encoding="utf-8"), f"我原本的\n\n{eb.block_for(self.entry)}\n")
+        self.assertEqual(len(list(self.backup.iterdir())), 2)
+
+    def test_legacy_upgrade_skips_backup_that_copies_harness(self) -> None:
+        self.src.write_text("# 制度\n\n## 核心規則\n", encoding="utf-8")
+        self.backup.mkdir()
+        (self.backup / "CLAUDE.md.replaced.2026-01-01.md").write_text("## 核心規則\n多的\n", encoding="utf-8")
+        self.entry.symlink_to(self.src)
+        self.add()
+        self.assertEqual(self.entry.read_text(encoding="utf-8"), eb.block_for(self.entry) + "\n")
+
     def test_legacy_full_copy_is_replaced(self) -> None:
         self.entry.write_text("# 制度\n", encoding="utf-8")
         self.add()

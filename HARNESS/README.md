@@ -30,6 +30,7 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 3. 載入制度庫，原有內容會先備份：
    - **Claude Code、Antigravity**：在既有的 `~/.claude/CLAUDE.md`、`~/.gemini/GEMINI.md` 加一段引用，原有內容保留。
    - **Copilot、OpenCode**：不支援引用家目錄的檔案，仍用 symlink 取代。
+   - **從舊版 symlink 升級**：舊版備份到 `HARNESS/backup/` 的原內容會放回入口檔。
 4. `~/.claude/env.md` 不存在時從 `env.example.md` 複製一份。
 5. 跑一次健康檢查。
 

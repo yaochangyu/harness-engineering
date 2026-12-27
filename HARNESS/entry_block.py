@@ -84,10 +84,27 @@ def unlink_pointer(harness: Path, home: Path) -> bool:
     return True
 
 
+def _replaced_content(entry: Path, src: Path, backup_dir: Path) -> str:
+    """舊版安裝改用 symlink 前備份的使用者原內容；備份若是制度庫的副本就不放回，避免重複載入。"""
+    backups = sorted(backup_dir.glob(f"{entry.name}.replaced.*.md"), reverse=True)
+    if not backups:
+        return ""
+    text = _read(backups[0])
+    heading = next((line for line in _read(src).splitlines() if line.startswith("## ")), None)
+    if heading and heading in text:
+        print(f"[提示] {backups[0]} 含制度庫內容，未放回 {entry}，需要的部分請手動搬回")
+        return ""
+    print(f"[還原] {backups[0]} → {entry}")
+    return text
+
+
 def add_block(entry: Path, src: Path, backup_dir: Path) -> str:
-    """加入或更新引用區塊，回傳 unchanged / added；原有內容保留並先備份。"""
+    """加入或更新引用區塊，回傳 unchanged / added；原有內容保留並先備份。
+
+    舊版 symlink 升級時，放回當初被取代掉的內容。
+    """
     legacy = is_legacy_link(entry)
-    old = "" if legacy else _read(entry)
+    old = _replaced_content(entry, src, backup_dir) if legacy else _read(entry)
     if old and old == _read(src):
         old = ""  # 舊版在不能建 symlink 時留下的整份副本
     elif has_block(entry) and not legacy:
@@ -99,7 +116,7 @@ def add_block(entry: Path, src: Path, backup_dir: Path) -> str:
     else:
         new = f"{old.rstrip()}\n\n{block}\n" if old.strip() else f"{block}\n"
 
-    if old:
+    if old and not legacy:  # legacy 的內容本來就在 backup/
         backup = backup_dir / f"{entry.name}.replaced.{datetime.now():%Y-%m-%d}.md"
         if not backup.exists():
             backup_dir.mkdir(parents=True, exist_ok=True)
