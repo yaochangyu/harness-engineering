@@ -62,14 +62,14 @@
    ```
    uv run HARNESS/check_harness.py
    ```
-   它會檢查：入口 symlink 是否被覆蓋、事實來源是否被 append 汙染、
+   它會檢查：入口的引用或 symlink 是否還在、事實來源是否被 append 汙染、
    `~/.claude/rules/` 是否冒出新的自動載入檔、制度庫關鍵檔是否齊全。
 2. 有問題就照它印出的修復指令做，做完再跑一次確認。
 3. 安裝器寫入的內容若有價值：搬到 `HARNESS/rules/` 新子檔＋路由表加一行，不要留在入口檔裡。
 
 ## 6. HARNESS 搬家或改名後
 
-1. 在新位置重跑 `uv run HARNESS/install.py`，重建入口 symlink（路由由 symlink 解析）。
+1. 在新位置重跑 `uv run HARNESS/install.py`，更新 `~/.claude/harness` 連結（引用與路由都走它）。
 2. 跑 `check_harness.py` 確認。
 
 ## 7. 待整理區（跨專案教訓先丟這裡，滿 5 條就依第 4 節處理）

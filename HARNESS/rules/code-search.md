@@ -45,7 +45,7 @@ codegraph install   # 把 MCP server 接到 Claude Code / Cursor / Codex 等 age
   沒有索引的專案，MCP 會回傳清楚的提示改用內建工具，不會噴錯。
 - 升級／移除：`codegraph upgrade`；`codegraph uninstall`（移除 agent 設定＋CLI 本身，`--keep-cli` 只移除
   agent 設定，保留 CLI）；單一專案移除索引用 `codegraph uninit`（不動 CLI／agent 設定）。
-- 官方 instructions 短區塊、以及 `codegraph install/upgrade` 弄斷入口 symlink 的已知風險與修復步驟，
+- 官方 instructions 短區塊、以及 `codegraph install/upgrade` 覆蓋入口檔、弄斷引用的已知風險與修復步驟，
   見 `rules/codegraph.md`。
 
 ## codebase-memory-mcp

@@ -231,80 +231,45 @@ def main():
             selected_tools = arg.split("=", 1)[1]
             break
     
-    if entry.is_symlink() and Path(entry.resolve()) == Path(src.resolve()):
-        print(f"[OK] 入口 symlink 已存在且正確，無需變更")
-    else:
-        if entry.exists() and not entry.is_symlink():
-            backup_dir = harness / "backup"
-            backup_dir.mkdir(parents=True, exist_ok=True)
-            bak = backup_dir / f"CLAUDE.md.replaced.{datetime.now().strftime('%Y-%m-%d')}.md"
-            shutil.copy(entry, bak)
-            print(f"[備份] 原本的 ~/.claude/CLAUDE.md → {bak}")
-        try:
-            entry.unlink(missing_ok=True)
-            entry.symlink_to(src)
-        except OSError:
-            entry.unlink(missing_ok=True)
-            shutil.copy(src, entry)
-        print(f"[OK] 已建立：~/.claude/CLAUDE.md → {src}")
-    
-    # 建立 Gemini 入口軟連結
-    Path.home().joinpath(".gemini").mkdir(parents=True, exist_ok=True)
-    if gemini_entry.is_symlink() and Path(gemini_entry.resolve()) == Path(src.resolve()):
-        print(f"[OK] Gemini 入口 symlink 已存在且正確，無需變更")
-    else:
-        if gemini_entry.exists() and not gemini_entry.is_symlink():
-            backup_dir = harness / "backup"
-            backup_dir.mkdir(parents=True, exist_ok=True)
-            bak = backup_dir / f"GEMINI.md.replaced.{datetime.now().strftime('%Y-%m-%d')}.md"
-            shutil.copy(gemini_entry, bak)
-            print(f"[備份] 原本的 ~/.gemini/GEMINI.md → {bak}")
-        try:
-            gemini_entry.unlink(missing_ok=True)
-            gemini_entry.symlink_to(src)
-        except OSError:
-            gemini_entry.unlink(missing_ok=True)
-            shutil.copy(src, gemini_entry)
-        print(f"[OK] 已建立：~/.gemini/GEMINI.md → {src}")
-    
-    # 建立 Copilot 入口軟連結
-    for copilot_entry in [copilot_entry1, copilot_entry2]:
-        copilot_entry.parent.mkdir(parents=True, exist_ok=True)
-        if copilot_entry.is_symlink() and Path(copilot_entry.resolve()) == Path(src.resolve()):
-            print(f"[OK] Copilot 入口 symlink ({copilot_entry.name}) 已存在且正確，無需變更")
+    # Claude Code 與 Antigravity 支援引用：只在使用者的入口檔加一段引用，原有內容不動
+    sys.path.insert(0, str(harness))
+    import entry_block
+
+    try:
+        link = entry_block.link_pointer(harness, Path.home())
+    except (OSError, subprocess.CalledProcessError) as error:
+        sys.exit(f"[錯誤] 無法建立 {entry_block.pointer(Path.home())}：{error}")
+    print(f"[OK] 制度庫連結：{link} → {harness}")
+    for path in (entry, gemini_entry):
+        if entry_block.add_block(path, src, harness / "backup") == "unchanged":
+            print(f"[OK] {path} 已有引用，無需變更")
         else:
-            if copilot_entry.exists() and not copilot_entry.is_symlink():
-                backup_dir = harness / "backup"
-                backup_dir.mkdir(parents=True, exist_ok=True)
-                bak = backup_dir / f"copilot-instructions.md.replaced.{datetime.now().strftime('%Y-%m-%d')}.md"
-                shutil.copy(copilot_entry, bak)
-                print(f"[備份] 原本的 {copilot_entry} → {bak}")
-            try:
-                copilot_entry.unlink(missing_ok=True)
-                copilot_entry.symlink_to(src)
-            except OSError:
-                copilot_entry.unlink(missing_ok=True)
-                shutil.copy(src, copilot_entry)
-            print(f"[OK] 已建立：{copilot_entry} → {src}")
-    
-    # 建立 OpenCode 入口軟連結
-    opencode_entry.parent.mkdir(parents=True, exist_ok=True)
-    if opencode_entry.is_symlink() and Path(opencode_entry.resolve()) == Path(src.resolve()):
-        print(f"[OK] OpenCode 入口 symlink ({opencode_entry.name}) 已存在且正確，無需變更")
-    else:
-        if opencode_entry.exists() and not opencode_entry.is_symlink():
+            print(f"[OK] 已在 {path} 加入引用：{entry_block.IMPORTS[path.name]}")
+
+    def ensure_entry_symlink(link: Path, label: str, backup_name: str) -> None:
+        link.parent.mkdir(parents=True, exist_ok=True)
+        target = entry_block.rel_target(link, src)
+        if link.is_symlink() and link.exists() and link.resolve() == src.resolve() and link.readlink() == target:
+            print(f"[OK] {label} ({link.name}) 已存在且正確，無需變更")
+            return
+        if link.exists() and not link.is_symlink():
             backup_dir = harness / "backup"
             backup_dir.mkdir(parents=True, exist_ok=True)
-            bak = backup_dir / f"AGENTS.md.replaced.{datetime.now().strftime('%Y-%m-%d')}.md"
-            shutil.copy(opencode_entry, bak)
-            print(f"[備份] 原本的 {opencode_entry} → {bak}")
+            bak = backup_dir / f"{backup_name}.replaced.{datetime.now().strftime('%Y-%m-%d')}.md"
+            shutil.copy(link, bak)
+            print(f"[備份] 原本的 {link} → {bak}")
         try:
-            opencode_entry.unlink(missing_ok=True)
-            opencode_entry.symlink_to(src)
+            link.unlink(missing_ok=True)
+            link.symlink_to(target)
         except OSError:
-            opencode_entry.unlink(missing_ok=True)
-            shutil.copy(src, opencode_entry)
-        print(f"[OK] 已建立：{opencode_entry} → {src}")
+            link.unlink(missing_ok=True)
+            shutil.copy(src, link)
+        print(f"[OK] 已建立：{link} → {target}")
+
+    # 建立 Copilot 與 OpenCode 入口軟連結
+    for copilot_entry in [copilot_entry1, copilot_entry2]:
+        ensure_entry_symlink(copilot_entry, "Copilot 入口 symlink", "copilot-instructions.md")
+    ensure_entry_symlink(opencode_entry, "OpenCode 入口 symlink", "AGENTS.md")
     
     if not selected_tools:
         print("")

@@ -28,8 +28,8 @@
 |--------|------|------|------|------|
 | **Copilot** | `~/.github/copilot-instructions.md` | `HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
 | **Copilot** | `~/.copilot/copilot-instructions.md` | `HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
-| **Claude** | `~/.claude/CLAUDE.md` | `HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
-| **Gemini / Antigravity** | `~/.gemini/GEMINI.md` | `HARNESS/CLAUDE.md` | SymLink | ✅ 已建立 |
+| **Claude** | `~/.claude/CLAUDE.md` | `HARNESS/CLAUDE.md` | 引用 | ✅ 已建立 |
+| **Gemini / Antigravity** | `~/.gemini/GEMINI.md` | `HARNESS/CLAUDE.md` | 引用 | ✅ 已建立 |
 | **Hermes** | `~/.hermes/SOUL.md` | ⚠️ 源檔未找到 | SymLink | ❌ 待建立 |
 
 ## harness-engineering 完整結構
@@ -37,7 +37,7 @@
 ```
 harness-engineering/
 ├── HARNESS/
-│   ├── CLAUDE.md                          # ← Claude 主指令檔（symlink 目標）
+│   ├── CLAUDE.md                          # ← Claude 主指令檔（引用與 symlink 目標）
 │   ├── AI-INSTRUCTIONS-MAPPING.md         # 本檔：AI 代理指令檔位置對應表
 │   ├── diagnosis.md                       # 問題診斷
 │   ├── judgment-rubrics.md                # 判準表
@@ -49,6 +49,7 @@ harness-engineering/
 │   ├── install-skills.py                 # 全域 skills 安裝腳本
 │   ├── skills-manifest.txt               # 全域 skills 安裝清單
 │   ├── check_harness.py                  # 健康檢查
+│   ├── entry_block.py                    # 入口引用區塊與 ~/.claude/harness 連結
 │   ├── uninstall.py                      # 解除安裝
 │   ├── select-cli-tools.py                # CLI 工具選擇器
 │   ├── backup/                            # 備份目錄

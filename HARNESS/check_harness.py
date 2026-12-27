@@ -5,6 +5,9 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent.resolve()))
+import entry_block
+
 IS_WINDOWS = sys.platform == "win32"
 TODAY = datetime.now().strftime("%Y-%m-%d")
 
@@ -78,9 +81,27 @@ def main():
 
     copilot_entry1 = home / ".github" / "copilot-instructions.md"
     copilot_entry2 = home / ".copilot" / "copilot-instructions.md"
+    link = entry_block.pointer(home)
+    link_target = (link / "CLAUDE.md").resolve()
+    link_ok = link_target in valid_targets
+    install_cmd = f"uv run {harness / 'install.py'}"
+    if not link_ok:
+        problems = 1
+        print(f"[問題] {link} 不存在或沒有指向制度庫，引用與路由都會失效")
+        print(f"  └─ 修復：{install_cmd}")
+    for entry_path, name, label in (
+        (home / ".claude" / "CLAUDE.md", "入口", "~/.claude/CLAUDE.md"),
+        (home / ".gemini" / "GEMINI.md", "Gemini 入口", "~/.gemini/GEMINI.md"),
+    ):
+        if link_ok and entry_block.has_block(entry_path) and not entry_block.is_legacy_link(entry_path):
+            print(f"[OK] {name}引用正常：{label} → {link_target}")
+            continue
+        problems = 1
+        reason = "仍是舊版 symlink" if entry_block.is_legacy_link(entry_path) else "沒有載入制度庫（引用不存在或已失效）"
+        print(f"[問題] {label} {reason}")
+        print(f"  └─ 修復（保留檔案原有內容）：{install_cmd}")
+
     entries = [
-        (home / ".claude" / "CLAUDE.md", "入口 symlink 正常", "~/.claude/CLAUDE.md", f"CLAUDE.md.installer.{TODAY}.md"),
-        (home / ".gemini" / "GEMINI.md", "Gemini 入口 symlink 正常", "~/.gemini/GEMINI.md", f"GEMINI.md.installer.{TODAY}.md"),
         (copilot_entry1, "Copilot 入口 symlink 正常", str(copilot_entry1), f"copilot-instructions.md.installer.{TODAY}.md"),
         (copilot_entry2, "Copilot 入口 symlink 正常", str(copilot_entry2), f"copilot-instructions.md.installer.{TODAY}.md"),
     ]
@@ -124,7 +145,7 @@ def main():
     required_files = [
         "CLAUDE.md", "README.md", "judgment-rubrics.md",
         "delegation-templates.md", "maintenance-protocol.md",
-        "diagnosis.md", "rules/git.md", "rules/workflow-v2.md", "rules/model-routing.md", "rules/dotnet.md", "rules/tools.md"
+        "diagnosis.md", "entry_block.py", "rules/git.md", "rules/workflow-v2.md", "rules/model-routing.md", "rules/dotnet.md", "rules/tools.md"
     ]
     missing = []
     for f in required_files:

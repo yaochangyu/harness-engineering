@@ -6,8 +6,9 @@ Claude Code 制度檔案庫（harness）。目的：把高階模型的判斷力�
 
 - 制度檔全部放在 [`HARNESS/`](HARNESS/)，入口是 [`HARNESS/CLAUDE.md`](HARNESS/CLAUDE.md)（單一事實來源）。
 - 指向此入口的各 AI Agent 提示詞檔案會被自動載入：
-  - **Claude Code / OpenCode**：透過 `~/.claude/CLAUDE.md` 軟連結載入。
-  - **Antigravity**：透過 `~/.gemini/GEMINI.md` 軟連結載入。
+  - **Claude Code**：在 `~/.claude/CLAUDE.md` 加一行引用載入，保留原有內容。
+  - **Antigravity**：在 `~/.gemini/GEMINI.md` 加一行引用載入，保留原有內容。
+  - **OpenCode**：透過 `~/.config/opencode/AGENTS.md` 軟連結載入。
   - **Copilot CLI**：透過 `~/.github/copilot-instructions.md` 與 `~/.copilot/copilot-instructions.md` 軟連結載入。
 - 入口採「精簡路由」設計：只保留永遠生效的核心規則與一張路由表，遇到特定情境（派工、git、.NET、多步驟實作……）才讀對應子檔，避免 context 肥大。
 
@@ -84,8 +85,10 @@ uv run https://raw.githubusercontent.com/yaochangyu/harness-engineering/main/HAR
 
 1. 運行 AI CLI 工具選擇器，建立選擇之 CLI 工具（如 `opencode`、`antigravity` 等）的 symlink。
 2. 將各 AI Agent 的系統提示詞關聯至 [HARNESS/CLAUDE.md](HARNESS/CLAUDE.md)：
-   - **Claude Code / OpenCode**：建立 `~/.claude/CLAUDE.md` 軟連結。
-   - **Antigravity**：建立 `~/.gemini/GEMINI.md` 軟連結。
+   - **共用**：建立連結 `~/.claude/harness`，指向 repo 的 `HARNESS/`。
+   - **Claude Code**：在 `~/.claude/CLAUDE.md` 加一段引用，保留原有內容。
+   - **Antigravity**：在 `~/.gemini/GEMINI.md` 加一段引用，保留原有內容。
+   - **OpenCode**：建立 `~/.config/opencode/AGENTS.md` 軟連結。
    - **Copilot CLI**：建立 `~/.github/copilot-instructions.md` 與 `~/.copilot/copilot-instructions.md` 軟連結。
 3. 備份既有的提示詞實體檔案（若存在）。
 4. 列出全域 skills 安裝清單（`HARNESS/skills-manifest.txt`），詢問是否安裝；同意才逐條安裝到全域。
@@ -120,9 +123,9 @@ skills/
 
 HARNESS/
 ├── AI-INSTRUCTIONS-MAPPING.md
-├── CLAUDE.md                    # 入口：核心規則＋路由表（symlink 目標）
+├── CLAUDE.md                    # 入口：核心規則＋路由表（被各 agent 引用）
 ├── README.md
-├── check_harness.py             # 健康檢查：symlink、汙染、缺檔（Python）
+├── check_harness.py             # 健康檢查：入口、汙染、缺檔（Python）
 ├── delegation-templates.md      # 何時派 subagent、五種任務的派工 prompt 模板
 ├── diagnosis.md                 # harness 三大問題診斷，所有制度檔的設計依據
 ├── env.example.md               # 個人環境配置範本（實際值填 ~/.claude/env.md，不進版控）
@@ -133,7 +136,7 @@ HARNESS/
 ├── judgment-rubrics.md          # 四套判準：完成/該問/換路/品質底線
 ├── maintenance-protocol.md      # 制度檔修改權限分級、備份、精簡門檻
 ├── plan-template.md             # 實作計畫範本
-├── uninstall.py                 # 解除安裝：移除 symlink、還原備份（Python）
+├── uninstall.py                 # 解除安裝：移除引用與 symlink、還原備份（Python）
 ├── select-cli-tools.py          # 互動式 AI CLI 工具選擇器（Python，跨平台）
 ├── rules/
 │   ├── git.md                   # commit / MR / 憑證安全 / worktree / 發 MR-PR 前用 code-review-graph 產出變更影響報告
@@ -145,7 +148,7 @@ HARNESS/
 │   ├── python.md                # Python 開發原則（uv）
 │   ├── tools.md                 # rtk / ctx7 / ticket CLI / Workspace / 寫作 skills
 │   ├── code-search.md           # 程式碼分析／搜尋工具：依範圍選擇，單一專案三種工具皆可並用、跨專案用 codebase-memory-mcp＋graphify（避免 grep）
-│   ├── codegraph.md             # CodeGraph 用法與 symlink 修復
+│   ├── codegraph.md             # CodeGraph 用法與入口引用修復
 │   └── omc.md                   # oh-my-claudecode (OMC) 多代理協作層
 └── backup/                      # 舊版備份，僅存在本機（.gitignore 排除）
 ```
@@ -201,7 +204,7 @@ HARNESS/
 
 - 要修改任何制度檔，先讀 `HARNESS/maintenance-protocol.md`。
 - `CLAUDE.md` 超過 60 行即為警訊；新規則一律進 `rules/` 子檔並在路由表加一行。
-- 搬移 repo 後重跑 `uv run HARNESS/install.py` 即可，會重建各 Agent 的 symlink。
+- 搬移 repo 後重跑 `uv run HARNESS/install.py` 即可，會更新 `~/.claude/harness` 連結與各 Agent 的入口。
 - 所有腳本均為 Python（`*.py`），支援 Windows/WSL/Linux，無外部依賴。
 
 ## 命令行工具

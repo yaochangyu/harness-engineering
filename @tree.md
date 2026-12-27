@@ -9,7 +9,7 @@
 
 ## skills/ - Claude Code 專案層級 skills
 ### harness-install/
-- [SKILL.md](skills/harness-install/SKILL.md) - 安裝精靈：symlink、env.md 訪談、健康檢查、導覽
+- [SKILL.md](skills/harness-install/SKILL.md) - 安裝精靈：載入制度庫、env.md 訪談、健康檢查、導覽
 - [CLI-TOOLS-GUIDE.md](skills/harness-install/CLI-TOOLS-GUIDE.md) - CLI 工具選擇使用指南
 
 
@@ -39,7 +39,7 @@
 - [orca-cli-workers.md](HARNESS/rules/orca-cli-workers.md) - Orca 操作（開 worktree 與對話、指令樣板、等待回報、收尾）
 - [model-routing.md](HARNESS/rules/model-routing.md) - 模型選擇（工單模型表、subagent 選型、換工具、升降級）
 - [workflow.md](HARNESS/rules/workflow.md) - plan.md, .issues, tree.md 工作流程（已由 v2 取代）
-- [codegraph.md](HARNESS/rules/codegraph.md) - CodeGraph 用法與 symlink 修復
+- [codegraph.md](HARNESS/rules/codegraph.md) - CodeGraph 用法與入口引用修復
 - [dotnet.md](HARNESS/rules/dotnet.md) - .NET 與 Cucumber 開發原則
 - [python.md](HARNESS/rules/python.md) - Python 開發原則（uv）
 - [omc.md](HARNESS/rules/omc.md) - oh-my-claudecode (OMC) 多代理協作層

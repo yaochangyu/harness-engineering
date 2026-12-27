@@ -1,6 +1,6 @@
 ---
 name: harness-install
-description: 安裝並初始化本 repo 的 harness 制度庫（symlink、個人環境配置 env.md、健康檢查、導覽）。使用者 clone 本 repo 後說「安裝」「初始化」「setup」「裝起來」，或第一次在本 repo 目錄開 session 時使用。
+description: 安裝並初始化本 repo 的 harness 制度庫（載入入口、個人環境配置 env.md、健康檢查、導覽）。使用者 clone 本 repo 後說「安裝」「初始化」「setup」「裝起來」，或第一次在本 repo 目錄開 session 時使用。
 ---
 
 # harness-install：安裝精靈
@@ -57,7 +57,8 @@ description: 安裝並初始化本 repo 的 harness 制度庫（symlink、個人
 腳本是冪等的，會自動：
 - 運行 AI CLI 工具選擇器（互動式選擇要 symlink 的工具）
 - 備份既有的 `~/.claude/CLAUDE.md`
-- 建立入口 symlink
+- 建立連結 `~/.claude/harness`，並在 `~/.claude/CLAUDE.md`、`~/.gemini/GEMINI.md` 加一段引用，原有內容保留；
+  Copilot、OpenCode 不支援引用，仍建立 symlink
 - 根據選擇在 `~/.claude/cli/` 建立 CLI 工具的 symlink
 - 列出 `skills-manifest.txt` 的全域 skills 安裝清單，詢問是否安裝（y/N，預設不裝）；
   同意才逐條跑 `npx skills add ... -g -y -a '*'`，單條失敗不中斷，最後印成功/失敗統計
@@ -66,7 +67,7 @@ description: 安裝並初始化本 repo 的 harness 制度庫（symlink、個人
 - 跑健康檢查
 
 若腳本失敗，把錯誤原文貼給使用者，不要腦補修法；
-symlink 不可用的環境（少見）改走 `HARNESS/README.md` 的手動步驟。
+安裝腳本不能用時改走 `HARNESS/README.md` 的手動步驟。
 
 ### 步驟 2.1：安裝並配置 MCP（例如 Headroom）
 
@@ -122,7 +123,7 @@ uv run HARNESS/check_harness.py
 ## 步驟 5：一分鐘導覽（安裝完成後回報）
 
 用簡短篇幅告訴使用者：
-1. 入口是 `~/.claude/CLAUDE.md`（symlink 到本 repo），每個 session 自動載入。
+1. 入口是 `~/.claude/CLAUDE.md`（引用本 repo 的 `HARNESS/CLAUDE.md`），每個 session 自動載入。
 2. 核心機制是路由表：命中情境才讀對應子檔，不要一次全讀。
 3. 紅線：內網位址、公司資訊、憑證只能寫 `~/.claude/env.md`，不可寫進 repo（公開的）。
 4. 客製化入口：改制度檔前先讀 `HARNESS/maintenance-protocol.md`。

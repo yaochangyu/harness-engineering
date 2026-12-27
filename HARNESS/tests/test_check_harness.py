@@ -31,6 +31,12 @@ ENTRY_REL_PATHS = (
     Path(".copilot/copilot-instructions.md"),
 )
 
+IMPORT_REL_PATHS = ENTRY_REL_PATHS[:2]
+SYMLINK_REL_PATHS = ENTRY_REL_PATHS[2:]
+
+sys.path.insert(0, str(HARNESS_SRC_DIR))
+import entry_block  # noqa: E402
+
 FIXTURE_CLAUDE_MD = "# Test Harness CLAUDE\n\nMinimal test fixture.\n"
 
 
@@ -47,8 +53,16 @@ def _copy_harness_tree(dst_repo: Path) -> Path:
 
 
 def _point_all_entries(home_dir: Path, target_file: Path) -> None:
-    """在隔離的 HOME 目錄下建立所有 AI 工具入口 symlink。"""
-    for rel_path in ENTRY_REL_PATHS:
+    """在隔離的 HOME 目錄下建立所有 AI 工具入口（引用或 symlink）。"""
+    link = entry_block.pointer(home_dir)
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.unlink(missing_ok=True)
+    link.symlink_to(target_file.parent)
+    for rel_path in IMPORT_REL_PATHS:
+        entry_path = home_dir / rel_path
+        entry_path.parent.mkdir(parents=True, exist_ok=True)
+        entry_path.write_text("# 使用者自己的內容\n\n" + entry_block.block_for(entry_path) + "\n", encoding="utf-8")
+    for rel_path in SYMLINK_REL_PATHS:
         entry_path = home_dir / rel_path
         entry_path.parent.mkdir(parents=True, exist_ok=True)
         if entry_path.exists() or entry_path.is_symlink():
@@ -193,7 +207,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         """在 git worktree 執行時，入口 symlink 指向主 worktree 應視為 [OK]、顯示指向路徑、不改動 symlink 且 exit code 0。"""
         wt_dir = self._create_worktree()
         before_targets = {
-            rel: os.readlink(self.fake_home / rel) for rel in ENTRY_REL_PATHS
+            rel: os.readlink(self.fake_home / rel) for rel in SYMLINK_REL_PATHS
         }
 
         result = self._run_check(wt_dir)
@@ -202,7 +216,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         self.assertNotIn("[問題]", result.stdout)
         self._assert_all_entries_ok(result.stdout, self.main_claude_md)
 
-        for rel in ENTRY_REL_PATHS:
+        for rel in SYMLINK_REL_PATHS:
             entry_path = self.fake_home / rel
             self.assertTrue(entry_path.is_symlink(), f"{rel} 應維持為 symlink")
             self.assertEqual(os.readlink(entry_path), before_targets[rel])
@@ -215,7 +229,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         wt_b_claude_md = (wt_b / "HARNESS" / "CLAUDE.md").resolve()
         _point_all_entries(self.fake_home, wt_b_claude_md)
         before_targets = {
-            rel: os.readlink(self.fake_home / rel) for rel in ENTRY_REL_PATHS
+            rel: os.readlink(self.fake_home / rel) for rel in SYMLINK_REL_PATHS
         }
 
         result = self._run_check(wt_a)
@@ -224,7 +238,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         self.assertNotIn("[問題]", result.stdout)
         self._assert_all_entries_ok(result.stdout, wt_b_claude_md)
 
-        for rel in ENTRY_REL_PATHS:
+        for rel in SYMLINK_REL_PATHS:
             entry_path = self.fake_home / rel
             self.assertTrue(entry_path.is_symlink(), f"{rel} 應維持為 symlink")
             self.assertEqual(os.readlink(entry_path), before_targets[rel])
@@ -236,7 +250,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         other_repo = self._init_git_repo(self.root / "other-repo")
         other_claude_md = (other_repo / "HARNESS" / "CLAUDE.md").resolve()
 
-        broken_rel = Path(".claude/CLAUDE.md")
+        broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.symlink_to(other_claude_md)
@@ -251,7 +265,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         wt_removed = self._create_worktree("wt-removed", "feat/wt-removed")
         removed_claude_md = wt_removed / "HARNESS" / "CLAUDE.md"
 
-        broken_rel = Path(".claude/CLAUDE.md")
+        broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.symlink_to(removed_claude_md)
@@ -272,7 +286,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         recreated_claude.parent.mkdir(parents=True, exist_ok=True)
         recreated_claude.write_text(FIXTURE_CLAUDE_MD, encoding="utf-8")
 
-        broken_rel = Path(".claude/CLAUDE.md")
+        broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.symlink_to(recreated_claude)
@@ -289,7 +303,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         unrelated_file.parent.mkdir(parents=True, exist_ok=True)
         unrelated_file.write_text("# unrelated\n", encoding="utf-8")
 
-        broken_rel = Path(".claude/CLAUDE.md")
+        broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.symlink_to(unrelated_file)
@@ -314,7 +328,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         unrelated_file = self.root / "other.md"
         unrelated_file.write_text("# other\n", encoding="utf-8")
 
-        broken_rel = Path(".claude/CLAUDE.md")
+        broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.symlink_to(unrelated_file)
@@ -326,7 +340,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
 
     def test_main_repo_regular_file_override_returns_problem(self) -> None:
         """入口被覆蓋為普通檔案時，應維持 [問題]、顯示差異與修復提示且 exit code 1。"""
-        broken_rel = Path(".claude/CLAUDE.md")
+        broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.write_text("# overridden by installer\n", encoding="utf-8")
@@ -362,7 +376,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
 
         unrelated_file = self.root / "non-git-unrelated.md"
         unrelated_file.write_text("# unrelated\n", encoding="utf-8")
-        broken_rel = Path(".claude/CLAUDE.md")
+        broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
         claude_entry.symlink_to(unrelated_file)
@@ -371,6 +385,39 @@ class TestCheckHarnessWorktree(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self._assert_entry_problem(result.stdout, broken_rel, non_git_claude)
+
+    def test_import_entry_without_block_returns_problem(self) -> None:
+        """Claude / Gemini 入口沒有引用區塊時應回報 [問題]。"""
+        for broken_rel in IMPORT_REL_PATHS:
+            with self.subTest(entry=str(broken_rel)):
+                _point_all_entries(self.fake_home, self.main_claude_md)
+                (self.fake_home / broken_rel).write_text("# overridden by installer\n", encoding="utf-8")
+                result = self._run_check(self.main_repo)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
+
+    def test_legacy_symlink_entry_asks_for_reinstall(self) -> None:
+        """Claude 入口仍是舊版 symlink 時應提示重跑安裝。"""
+        broken_rel = Path(".claude/CLAUDE.md")
+        (self.fake_home / broken_rel).unlink()
+        (self.fake_home / broken_rel).symlink_to(self.main_claude_md)
+        result = self._run_check(self.main_repo)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
+        self.assertIn("舊版 symlink", result.stdout)
+
+    def test_pointer_missing_or_elsewhere_returns_problem(self) -> None:
+        """~/.claude/harness 不存在或指向別處時，引用失效，應回報 [問題]。"""
+        link = entry_block.pointer(self.fake_home)
+        other = self._init_git_repo(self.root / "pointer-other") / "HARNESS"
+        for target in (None, other):
+            with self.subTest(target=target):
+                link.unlink(missing_ok=True)
+                if target:
+                    link.symlink_to(target)
+                result = self._run_check(self.main_repo)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"[問題] {link}", result.stdout)
 
 
 if __name__ == "__main__":

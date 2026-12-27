@@ -2,7 +2,9 @@
 import sys
 from pathlib import Path
 from datetime import datetime
-import os
+
+sys.path.insert(0, str(Path(__file__).parent.resolve()))
+import entry_block
 
 def main():
     harness = Path(__file__).parent.resolve()
@@ -12,29 +14,16 @@ def main():
     copilot_entry2 = Path.home() / ".copilot" / "copilot-instructions.md"
     src = harness / "CLAUDE.md"
 
-    # 處理 ~/.claude/CLAUDE.md
-    if entry.is_symlink():
-        if Path(entry.resolve()) == Path(src.resolve()):
-            entry.unlink()
-            print(f"[OK] 已移除 symlink：~/.claude/CLAUDE.md")
-        else:
-            print(f"[跳過] ~/.claude/CLAUDE.md 是 symlink，但指向別處（{entry.readlink()}），不動它")
-    elif entry.exists():
-        print("[跳過] ~/.claude/CLAUDE.md 是一般檔案，不是本 harness 安裝的 symlink，不動它")
-    else:
-        print("[OK] ~/.claude/CLAUDE.md 不存在，無需移除")
-
-    # 處理 ~/.gemini/GEMINI.md
-    if gemini_entry.is_symlink():
-        if Path(gemini_entry.resolve()) == Path(src.resolve()):
-            gemini_entry.unlink()
-            print(f"[OK] 已移除 symlink：~/.gemini/GEMINI.md")
-        else:
-            print(f"[跳過] ~/.gemini/GEMINI.md 是 symlink，但指向別處（{gemini_entry.readlink()}），不動它")
-    elif gemini_entry.exists():
-        print("[跳過] ~/.gemini/GEMINI.md 是一般檔案，不是本 harness 安裝的 symlink，不動它")
-    else:
-        print("[OK] ~/.gemini/GEMINI.md 不存在，無需移除")
+    # Claude Code 與 Antigravity：只移除引用區塊，使用者自己的內容保留
+    messages = {
+        "removed": "[OK] 已移除引用，其餘內容保留",
+        "deleted": "[OK] 已移除（檔案沒有其他內容）",
+        "absent": "[跳過] 沒有本 harness 的引用，不動它",
+    }
+    for path in (entry, gemini_entry):
+        print(f"{messages[entry_block.remove_block(path)]}：{path}")
+    if entry_block.unlink_pointer(harness, Path.home()):
+        print(f"[OK] 已移除連結：{entry_block.pointer(Path.home())}")
 
     # 處理 Copilot 提示詞檔案
     for copilot_entry in [copilot_entry1, copilot_entry2]:

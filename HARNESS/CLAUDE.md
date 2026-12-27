@@ -19,11 +19,7 @@
 
 ## 路由表（遇到左欄情境，先讀右欄檔案再動手；不要一次全讀）
 
-右欄路徑皆相對於 HARNESS 根目錄，不是目前工作目錄。讀取步驟：
-
-1. 解析根目錄（同一 session 內解析一次即可重複沿用）：
-   `HARNESS_DIR=$(dirname $(readlink -f ~/.claude/CLAUDE.md))`
-2. 讀取 `$HARNESS_DIR/<右欄路徑>`。
+右欄路徑皆相對於 HARNESS 根目錄 `~/.claude/harness/`，不是目前工作目錄；讀取 `~/.claude/harness/<右欄路徑>`。
 
 | 情境 | 讀取 |
 |---|---|
