@@ -29,6 +29,7 @@
 - [skills-manifest.txt](HARNESS/skills-manifest.txt) - 全域通用工具 skills 安裝清單
 - [skills-manifest-workflow.txt](HARNESS/skills-manifest-workflow.txt) - 全域工作流程 skills 安裝清單
 - [check_harness.py](HARNESS/check_harness.py) - 健康檢查腳本
+- [entry_block.py](HARNESS/entry_block.py) - 入口檔引用區塊與 `~/.claude/harness` 連結
 - [uninstall.py](HARNESS/uninstall.py) - 卸載還原腳本
 
 ### rules/ - 子制度檔案目錄

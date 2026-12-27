@@ -128,6 +128,7 @@ HARNESS/
 ├── check_harness.py             # 健康檢查：入口、汙染、缺檔（Python）
 ├── delegation-templates.md      # 何時派 subagent、五種任務的派工 prompt 模板
 ├── diagnosis.md                 # harness 三大問題診斷，所有制度檔的設計依據
+├── entry_block.py               # 入口檔引用區塊與 ~/.claude/harness 連結（安裝、檢查、解除安裝共用）
 ├── env.example.md               # 個人環境配置範本（實際值填 ~/.claude/env.md，不進版控）
 ├── install.py                   # 安裝腳本（冪等，Python，跨平台）
 ├── install-skills.py            # 全域 skills 安裝腳本（讀 skills-manifest*.txt）
