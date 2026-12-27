@@ -14,8 +14,9 @@
 - 憑證集中存放於 `~/.claude/creds/.creds`；禁止把 token 寫進 git remote URL（細節：rules/git.md）。
 - git commit message 不可包含 Co-authored-by。
 
-### 查程式碼
+### 查程式碼與派工
 - 查詢/理解程式碼時，優先用 codegraph/codebase-memory-mcp/graphify 取代 grep/Read；未裝 codegraph 時直接用另外兩者（見 rules/code-search.md、rules/codegraph.md）。
+- 派 subagent／開 worktree 對話一律顯式指定 `model`（開發/搜尋預設 `sonnet`，見 rules/model-routing.md），禁止省略繼承主對話模型。
 
 ## 路由表（遇到左欄情境，先讀右欄檔案再動手；不要一次全讀）
 

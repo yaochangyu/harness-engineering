@@ -18,6 +18,7 @@
 | 3 | Copilot | `claude-sonnet-5.5` | `claude-opus-5.5` | 不指定 | terminal |
 
 - 啟動對話時把工具、型號、effort、介面都帶上，參數名稱看啟動指令的 `--help`。型號與 effort 是兩個參數，不要併成一個型號名稱。
+- 開發／寫測試必須明確帶開發欄模型（Claude 為 `sonnet`），禁止省略讓它繼承主對話的 `opus`。
 - Antigravity 只用 Gemini，不用它的 Claude（額度太少）。
 - Antigravity、Copilot 用 terminal 模式，額度或權限的錯誤才看得到；chat 模式只會沒有回應。
 
@@ -43,7 +44,8 @@
 ## 一般 subagent
 
 - Agent tool 的 `model` 參數可選：`haiku`、`sonnet`、`opus`。
-- 省略 `model` 時，繼承 agent 定義或主對話的模型。
+- **禁止省略 `model`**：省略時會繼承 agent 定義或主對話的模型（主對話為 `opus` 時會讓全部流量落到 Opus），派工一律顯式傳入 `model`（預設 `sonnet`）。
+- **避免長 session 累積**：切換獨立任務或 context 過高時開新對話或執行壓縮，避免龐大 cache 反覆寫入與重讀。
 - **effort 依實際工具支援指定**：若目前工具的派工參數支援 `effort` 就直接帶入；
   不支援時寫在 agent 定義檔（`~/.claude/agents/*.md` frontmatter），不要假裝有不存在的參數。
 

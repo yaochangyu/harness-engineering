@@ -47,6 +47,7 @@
 
 ```
 subagent_type: Explore
+model: sonnet（純簡單搜尋可用 haiku）
 prompt:
 在 {repo 根目錄絕對路徑} 尋找：{要找什麼，具體描述，含可能的同義詞/命名慣例}。
 背景：{為什麼要找，找到後要拿來做什麼——這決定它回報什麼細節}。
