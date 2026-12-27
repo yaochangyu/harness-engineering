@@ -12,6 +12,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import entry_block as eb  # noqa: E402
 
 
+def _symlink(link: Path, target: Path, target_is_directory: bool = False) -> None:
+    """建立 symlink；Windows 無 symlink 權限（WinError 1314）時略過測試。"""
+    try:
+        link.symlink_to(target, target_is_directory=target_is_directory)
+    except OSError as err:
+        if getattr(err, "winerror", None) == 1314:
+            raise unittest.SkipTest("Windows 無建立 symlink 權限（需開發人員模式或系統管理員）") from err
+        raise
+
+
 class EntryBlockTest(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -57,7 +67,7 @@ class EntryBlockTest(unittest.TestCase):
         self.assertFalse(self.entry.exists())
 
     def test_legacy_symlink_becomes_file_without_touching_repo(self) -> None:
-        self.entry.symlink_to(self.src)
+        _symlink(self.entry, self.src)
         self.assertEqual(self.add(), "added")
         self.assertFalse(self.entry.is_symlink())
         self.assertEqual(self.src.read_text(encoding="utf-8"), "# 制度\n")
@@ -66,7 +76,7 @@ class EntryBlockTest(unittest.TestCase):
         self.backup.mkdir()
         (self.backup / "CLAUDE.md.replaced.2026-01-01.md").write_text("舊的\n", encoding="utf-8")
         (self.backup / "CLAUDE.md.replaced.2026-02-01.md").write_text("我原本的\n", encoding="utf-8")
-        self.entry.symlink_to(self.src)
+        _symlink(self.entry, self.src)
         self.add()
         self.assertEqual(self.entry.read_text(encoding="utf-8"), f"我原本的\n\n{eb.block_for(self.entry)}\n")
         self.assertEqual(len(list(self.backup.iterdir())), 2)
@@ -75,7 +85,7 @@ class EntryBlockTest(unittest.TestCase):
         self.src.write_text("# 制度\n\n## 核心規則\n", encoding="utf-8")
         self.backup.mkdir()
         (self.backup / "CLAUDE.md.replaced.2026-01-01.md").write_text("## 核心規則\n多的\n", encoding="utf-8")
-        self.entry.symlink_to(self.src)
+        _symlink(self.entry, self.src)
         self.add()
         self.assertEqual(self.entry.read_text(encoding="utf-8"), eb.block_for(self.entry) + "\n")
 
@@ -87,7 +97,7 @@ class EntryBlockTest(unittest.TestCase):
     def test_foreign_symlink_is_kept_and_written_through(self) -> None:
         dotfile = self.home / "dotfiles.md"
         dotfile.write_text("# dotfiles\n", encoding="utf-8")
-        self.entry.symlink_to(dotfile)
+        _symlink(self.entry, dotfile)
         self.add()
         self.assertTrue(self.entry.is_symlink())
         self.assertIn(eb.START, dotfile.read_text(encoding="utf-8"))
@@ -125,7 +135,7 @@ class EntryBlockTest(unittest.TestCase):
     def test_pointer_uses_relative_path_and_migrates_absolute(self) -> None:
         link = eb.pointer(self.home)
         link.parent.mkdir(parents=True, exist_ok=True)
-        link.symlink_to(self.harness, target_is_directory=True)
+        _symlink(link, self.harness, target_is_directory=True)
         self.assertTrue(link.readlink().is_absolute())
 
         eb.link_pointer(self.harness, self.home)

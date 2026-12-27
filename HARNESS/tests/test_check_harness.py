@@ -52,12 +52,22 @@ def _copy_harness_tree(dst_repo: Path) -> Path:
     return dst_harness
 
 
+def _symlink(link: Path, target: Path, target_is_directory: bool = False) -> None:
+    """建立 symlink；Windows 無 symlink 權限（WinError 1314）時略過測試。"""
+    try:
+        link.symlink_to(target, target_is_directory=target_is_directory)
+    except OSError as err:
+        if getattr(err, "winerror", None) == 1314:
+            raise unittest.SkipTest("Windows 無建立 symlink 權限（需開發人員模式或系統管理員）") from err
+        raise
+
+
 def _point_all_entries(home_dir: Path, target_file: Path) -> None:
     """在隔離的 HOME 目錄下建立所有 AI 工具入口（引用或 symlink）。"""
     link = entry_block.pointer(home_dir)
     link.parent.mkdir(parents=True, exist_ok=True)
     link.unlink(missing_ok=True)
-    link.symlink_to(target_file.parent)
+    _symlink(link, target_file.parent, target_is_directory=True)
     for rel_path in IMPORT_REL_PATHS:
         entry_path = home_dir / rel_path
         entry_path.parent.mkdir(parents=True, exist_ok=True)
@@ -67,7 +77,7 @@ def _point_all_entries(home_dir: Path, target_file: Path) -> None:
         entry_path.parent.mkdir(parents=True, exist_ok=True)
         if entry_path.exists() or entry_path.is_symlink():
             entry_path.unlink()
-        entry_path.symlink_to(target_file)
+        _symlink(entry_path, target_file)
 
 
 class TestCheckHarnessWorktree(unittest.TestCase):
@@ -253,7 +263,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
-        claude_entry.symlink_to(other_claude_md)
+        _symlink(claude_entry, other_claude_md)
 
         result = self._run_check(wt_dir)
 
@@ -268,7 +278,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
-        claude_entry.symlink_to(removed_claude_md)
+        _symlink(claude_entry, removed_claude_md)
 
         self._run_git(self.main_repo, "worktree", "remove", "--force", str(wt_removed))
 
@@ -289,7 +299,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
-        claude_entry.symlink_to(recreated_claude)
+        _symlink(claude_entry, recreated_claude)
 
         result = self._run_check(self.main_repo)
 
@@ -306,7 +316,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
-        claude_entry.symlink_to(unrelated_file)
+        _symlink(claude_entry, unrelated_file)
 
         result = self._run_check(wt_dir)
 
@@ -331,7 +341,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
-        claude_entry.symlink_to(unrelated_file)
+        _symlink(claude_entry, unrelated_file)
 
         result = self._run_check(self.main_repo)
 
@@ -391,7 +401,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         broken_rel = Path(".copilot/copilot-instructions.md")
         claude_entry = self.fake_home / broken_rel
         claude_entry.unlink()
-        claude_entry.symlink_to(unrelated_file)
+        _symlink(claude_entry, unrelated_file)
 
         result = self._run_check(non_git_dir)
 
@@ -412,7 +422,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
         """Claude 入口仍是舊版 symlink 時應提示重跑安裝。"""
         broken_rel = Path(".claude/CLAUDE.md")
         (self.fake_home / broken_rel).unlink()
-        (self.fake_home / broken_rel).symlink_to(self.main_claude_md)
+        _symlink((self.fake_home / broken_rel), self.main_claude_md)
         result = self._run_check(self.main_repo)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self._assert_entry_problem(result.stdout, broken_rel, self.main_claude_md)
@@ -426,7 +436,7 @@ class TestCheckHarnessWorktree(unittest.TestCase):
             with self.subTest(target=target):
                 link.unlink(missing_ok=True)
                 if target:
-                    link.symlink_to(target)
+                    _symlink(link, target)
                 result = self._run_check(self.main_repo)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertIn(f"[問題] {link}", result.stdout)
