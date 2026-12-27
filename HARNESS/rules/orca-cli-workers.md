@@ -31,6 +31,7 @@
 - 指令成功不代表已送達，要看回傳的送達狀態；terminal 模式另外讀畫面確認已開始執行，停在「信任此資料夾」時先選信任。
 - `/grill-with-docs`、`/to-spec`、`/to-tickets`、`/implement-spec` 只能放在訊息最前面，寫在句中不會載入，agent 也不能自行載入，所以各自送一則。
 - 一則訊息只有第一個 slash command 會載入，`/implement-spec /ponytail` 的第二個只會當成文字；要在同一則一起送時，第二個寫成「先用 Skill 工具載入 ponytail」。子代理不會繼承已載入的 skill，要另外交代。
+- 用終端機方式送訊息（herdr、Orca 的 terminal 模式）時，太長或含換行的訊息會變成「貼上的內容」，開頭的 slash command 不會載入。指令以 slash command 開頭時，把完整內容寫進該對話工作目錄的 `.scratch/<段落>.cmd.md`，只送一行短訊息，例如 `/implement-spec 先讀 .scratch/dev.cmd.md，並照內容執行`；送完讀畫面或對話紀錄，確認 skill 已載入才算送達。
 - 訊息含引號、反引號或 `$` 時要避免被 shell 展開；每個 Bash 呼叫的變數不會保留，每次都要重新設定。
 - 不用 orchestration 的 worker 啟動方式或「開 terminal 再執行 CLI」啟動 agent，在 WSL 容易卡在 `agent_readiness: timeout`。
 
