@@ -15,9 +15,9 @@
 
 | 順位 | 工具 | 開發欄（寫測試、開發、缺陷修正、扮演使用者） | 審查欄（審測試、審程式碼、仲裁、路線 B 主筆） | effort | 介面 |
 |---|---|---|---|---|---|
-| 1 | Claude | `sonnet` | `opus` | 不指定 | 不指定 |
+| 1 | Claude | `sonnet` | `opus` | `medium` | 不指定 |
 | 2 | Antigravity | `gemini-4-hydrogen` | `gemini-4-neon` | `medium` | terminal |
-| 3 | Copilot | `claude-sonnet-5.5` | `claude-opus-5.5` | 不指定 | terminal |
+| 3 | Copilot | `claude-sonnet-5.5` | `claude-opus-5.5` | `medium` | terminal |
 
 - 啟動對話時把工具、型號、effort、介面都帶上，參數名稱看啟動指令的 `--help`。型號與 effort 是兩個參數，不要併成一個型號名稱。
 - Antigravity 只用 Gemini，不用它的 Claude（額度太少）。
