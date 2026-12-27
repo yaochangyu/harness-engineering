@@ -32,6 +32,12 @@
 - [entry_block.py](HARNESS/entry_block.py) - 入口檔引用區塊與 `~/.claude/harness` 連結
 - [uninstall.py](HARNESS/uninstall.py) - 卸載還原腳本
 
+### tests/ - 測試與回歸檢查目錄
+- [test_check_harness.py](HARNESS/tests/test_check_harness.py) - 健康檢查單元測試
+- [test_entry_block.py](HARNESS/tests/test_entry_block.py) - 入口引用區塊與連結單元測試
+- [test_install_bootstrap.py](HARNESS/tests/test_install_bootstrap.py) - 安裝啟動單元測試
+- [workflow-v2-regression.md](HARNESS/tests/workflow-v2-regression.md) - `workflow-v2` 回歸測試題庫與驗收檢查清單
+
 ### rules/ - 子制度檔案目錄
 - [tools.md](HARNESS/rules/tools.md) - 工具使用規範 (rtk, ctx7 等)
 - [preprocess.md](HARNESS/rules/preprocess.md) - 文件 / PDF / Office / 圖片分析前處理規範
