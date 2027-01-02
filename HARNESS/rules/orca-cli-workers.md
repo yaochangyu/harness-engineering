@@ -22,7 +22,7 @@
 - **起點與歸屬**：從主分支開，不掛在其他 worktree 底下；GitHub 工單要連結單號。
 - **對話**：開 worktree 時一併啟動 agent 並送出第一段指令。工具、型號與介面照 [model-routing.md](model-routing.md) 的「工單流程的模型表」。記下 worktree 路徑與對話 ID，後續指令都送到同一個對話。
 - **git 備援用 agent CLI 無介面模式時**：權限模式要能不停下來等確認，且只在該 worktree 內使用；對話 ID 在啟動時指定或記下。參數看 `--help`。
-- **路線 B 的主筆**：不開 worktree，直接在 repo 根目錄的主 checkout 啟動對話，用審查欄的模型。主筆只提交自己寫的文件到主分支，不動其他未提交的修改；主筆完成並提交後，主對話才開工單的 worktree。
+- **路線 B 的主筆**：單一想法時不開 worktree，直接在 repo 根目錄的主 checkout 啟動對話，用審查欄的模型，只提交自己寫的文件到主分支，不動其他未提交的修改；同時有多個想法要並行對齊時，各開獨立 worktree（`idea-<單號>-<slug>`）啟動主筆對話，完成 `/to-tickets` 後併回主分支並刪除 worktree，主對話才開工單的 worktree。
 - **實作子代理**：不另開 worktree，直接在該單的 worktree 工作，一次只跑一個，由 worktree 對話把絕對路徑交給它。不用 Agent 工具的 `isolation: "worktree"`，它固定開在 repo 裡面的 `.claude/worktrees/`。
 
 ### 注意事項
